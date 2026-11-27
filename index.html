@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agende sua consulta · Karina Macedo, Hematologia Veterinária</title>
+<meta name="description" content="Agende online sua consulta de hematologia veterinária com a Dra. Karina Macedo na Wellpet ou na VetMed, em Fortaleza.">
+<meta name="theme-color" content="#722331">
+<meta property="og:title" content="Agende sua consulta com a Dra. Karina Macedo">
+<meta property="og:description" content="Hematologia veterinária especializada em Fortaleza. Escolha a clínica, o dia e o horário.">
+<meta property="og:image" content="logo-horizontal.png">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --vinho: #722331;
+    --vinho-escuro: #561826;
+    --cobre: #8A3A3A;
+    --rosa: #F3E4E7;
+    --rosa-borda: #E5CDD2;
+    --porcelana: #F8F4F5;
+    --branco: #FFFFFF;
+    --tinta: #2B2628;
+    --cinza: #5E585A;
+    --cinza-claro: #8D8688;
+    --linha: #E8DFE1;
+    --erro: #A3242A;
+    --serif: 'Gloock', Georgia, 'Times New Roman', serif;
+    --sans: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--porcelana); color: var(--tinta);
+    font: 400 16px/1.55 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--vinho); }
+  :focus-visible { outline: 3px solid var(--vinho); outline-offset: 3px; border-radius: 6px; }
+
+  .topo { padding: 28px 20px 8px; text-align: center; }
+  .topo img { width: min(340px, 82vw); height: auto; display: inline-block; }
+
+  .casca { max-width: 620px; margin: 0 auto; padding: 8px 16px 48px; }
+
+  /* Progresso: é uma sequência real, por isso numerada */
+  .passos { list-style: none; display: flex; gap: 6px; padding: 0; margin: 18px 0 22px; counter-reset: p; }
+  .passos li { flex: 1; }
+  .passos button {
+    width: 100%; border: 0; background: none; padding: 0 0 0; cursor: default; text-align: left;
+    color: var(--cinza-claro); font-size: 12.5px; font-weight: 500;
+  }
+  .passos button::before {
+    content: ''; display: block; height: 4px; border-radius: 4px; background: var(--linha); margin-bottom: 8px;
+    transition: background .3s;
+  }
+  .passos li.feito button { color: var(--cinza); cursor: pointer; }
+  .passos li.feito button::before { background: var(--cobre); }
+  .passos li.atual button { color: var(--vinho); font-weight: 600; }
+  .passos li.atual button::before { background: var(--vinho); }
+
+  .painel { background: var(--branco); border-radius: 22px; padding: 28px 22px 26px; box-shadow: 0 1px 0 var(--linha), 0 18px 40px -28px rgba(114, 35, 49, .35); }
+  @media (min-width: 560px) { .painel { padding: 36px 36px 32px; } }
+
+  h1, h2 { font-family: var(--serif); font-weight: 400; color: var(--vinho); line-height: 1.15; margin: 0 0 6px; letter-spacing: -.005em; }
+  h1 { font-size: clamp(27px, 6.4vw, 34px); }
+  h2 { font-size: 22px; }
+  .sub { color: var(--cinza); margin: 0 0 22px; max-width: 46ch; }
+
+  .etapa[hidden] { display: none; }
+
+  /* Clínicas */
+  .clinicas { display: grid; gap: 12px; }
+  .clinica {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start;
+    width: 100%; text-align: left; padding: 18px 18px 16px; cursor: pointer;
+    background: var(--branco); border: 1.5px solid var(--linha); border-radius: 16px;
+    transition: border-color .15s, background .15s;
+  }
+  .clinica:hover { border-color: var(--rosa-borda); background: #FFFCFC; }
+  .clinica[aria-pressed="true"] { border-color: var(--vinho); background: var(--rosa); }
+  .clinica .nome { font-family: var(--serif); font-size: 23px; color: var(--vinho); line-height: 1.1; }
+  .clinica .marca { grid-row: 1 / span 3; grid-column: 2; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--rosa-borda); margin-top: 2px; }
+  .clinica[aria-pressed="true"] .marca { border: 6px solid var(--vinho); }
+  .clinica .end { color: var(--cinza); font-size: 14px; }
+  .clinica .hor { color: var(--tinta); font-size: 14px; font-weight: 500; }
+  .mapa { display: inline-block; margin-top: 2px; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .mapa:hover { text-decoration: underline; }
+
+  /* Calendário: dias livres como hemácias */
+  .mes { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 12px; }
+  .mes strong { font-family: var(--serif); font-weight: 400; font-size: 21px; color: var(--tinta); text-transform: lowercase; }
+  .mes strong::first-letter { text-transform: uppercase; }
+  .seta { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--linha); background: var(--branco); cursor: pointer; display: grid; place-items: center; }
+  .seta:disabled { opacity: .35; cursor: default; }
+  .seta svg { width: 18px; height: 18px; stroke: var(--vinho); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .grade .sem { text-align: center; font-size: 12px; font-weight: 600; color: var(--cinza-claro); padding-bottom: 6px; }
+  .dia {
+    aspect-ratio: 1; width: 100%; max-width: 58px; justify-self: center; border: 0; border-radius: 50%;
+    background: none; font-size: 15px; font-weight: 500; color: #B8B0B2; display: grid; place-items: center; padding: 0;
+    position: relative;
+  }
+  .dia.livre {
+    cursor: pointer; color: var(--vinho); font-weight: 600;
+    background: radial-gradient(circle at 50% 50%, #FBF3F4 0 30%, #F1D9DD 46%, #E4B9C0 66%, #EBC9CE 82%, #F4E2E5 100%);
+    transition: transform .15s;
+  }
+  .dia.livre:hover { transform: scale(1.06); }
+  .dia.escolhido {
+    color: #fff;
+    background: radial-gradient(circle at 50% 50%, #93374A 0 28%, #7C2738 46%, #6A1F2E 66%, #722331 84%, #84303F 100%);
+    box-shadow: 0 6px 14px -6px rgba(114, 35, 49, .7);
+  }
+  .dia.hoje::after { content: ''; position: absolute; bottom: 9%; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+  .legenda { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--cinza); margin: 12px 0 0; }
+  .legenda i { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #FBF3F4 0 30%, #E4B9C0 66%, #F4E2E5 100%); }
+
+  .horarios { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--linha); }
+  .horarios h2 { font-size: 20px; }
+  .slots { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .slot {
+    min-width: 84px; padding: 11px 14px; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid var(--rosa-borda); background: var(--branco); font-weight: 600; color: var(--vinho); font-variant-numeric: tabular-nums;
+  }
+  .slot:hover { background: var(--rosa); }
+  .slot[aria-pressed="true"] { background: var(--vinho); border-color: var(--vinho); color: #fff; }
+
+  /* Resumo */
+  .resumo { display: flex; gap: 14px; align-items: center; background: var(--rosa); border-radius: 16px; padding: 14px 16px; margin: 0 0 24px; }
+  .resumo .gota { flex: none; width: 42px; height: 42px; }
+  .resumo p { margin: 0; font-size: 14.5px; line-height: 1.4; }
+  .resumo b { color: var(--vinho); }
+  .resumo button { margin-left: auto; border: 0; background: none; color: var(--vinho); font-weight: 600; font-size: 13.5px; text-decoration: underline; cursor: pointer; padding: 6px; }
+
+  /* Formulário */
+  .campo { margin-bottom: 18px; }
+  .campo label, .campo .rot { display: block; font-weight: 600; font-size: 14.5px; margin-bottom: 6px; }
+  .campo .opc { font-weight: 400; color: var(--cinza-claro); }
+  .campo input, .campo select, .campo textarea {
+    width: 100%; padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--linha); background: #fff;
+    font-size: 16px; transition: border-color .15s;
+  }
+  .campo textarea { min-height: 92px; resize: vertical; }
+  .campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-color: var(--vinho); box-shadow: 0 0 0 3px rgba(114, 35, 49, .12); }
+  .campo .ajuda { display: block; font-size: 13px; color: var(--cinza-claro); margin-top: 5px; }
+  .campo .msg { display: block; font-size: 13px; color: var(--erro); font-weight: 600; margin-top: 5px; }
+  .campo.invalido input, .campo.invalido select, .campo.invalido textarea { border-color: var(--erro); }
+  .duplo { display: grid; gap: 0 14px; }
+  @media (min-width: 520px) { .duplo { grid-template-columns: 1fr 1fr; } }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { margin: 0; font-weight: 500; }
+  .chips input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .chips span { display: inline-block; padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--linha); cursor: pointer; background: #fff; }
+  .chips input:checked + span { background: var(--vinho); border-color: var(--vinho); color: #fff; }
+  .chips input:focus-visible + span { outline: 3px solid var(--vinho); outline-offset: 2px; }
+  .aceite { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: var(--cinza); margin: 6px 0 22px; cursor: pointer; }
+  .aceite input { width: 20px; height: 20px; accent-color: var(--vinho); margin-top: 1px; flex: none; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .acoes { display: flex; gap: 12px; margin-top: 24px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 15px 22px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 600; font-size: 16px; text-decoration: none;
+    background: var(--vinho); color: #fff; width: 100%; transition: background .15s;
+  }
+  .btn:hover { background: var(--vinho-escuro); }
+  .btn:disabled { background: #C9B8BC; cursor: not-allowed; }
+  .btn.sec { background: var(--branco); color: var(--vinho); border: 1.5px solid var(--rosa-borda); }
+  .btn.sec:hover { background: var(--rosa); }
+  .btn.zap { background: #1F8F4E; }
+  .btn.zap:hover { background: #18773F; }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+  .gira { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: gira .8s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+
+  .alerta { background: #FBECEC; color: var(--erro); border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 14.5px; margin: 0 0 18px; }
+  .vazio { color: var(--cinza); background: var(--porcelana); border-radius: 14px; padding: 16px; font-size: 14.5px; }
+
+  /* Confirmação */
+  .ok { text-align: center; }
+  .ok .celula { width: 96px; height: 96px; margin: 4px auto 18px; }
+  .ok .celula circle.disco { transform-origin: 48px 48px; animation: surge .7s cubic-bezier(.2, .9, .3, 1.2) both; }
+  .ok .celula path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: risca .45s .45s ease-out forwards; }
+  @keyframes surge { from { transform: scale(.3); opacity: 0; } }
+  @keyframes risca { to { stroke-dashoffset: 0; } }
+  .ok h1 { margin-bottom: 8px; }
+  .ficha { text-align: left; margin: 22px 0 6px; border: 1.5px solid var(--linha); border-radius: 16px; overflow: hidden; }
+  .ficha div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--linha); font-size: 15px; }
+  .ficha div:last-child { border-bottom: 0; }
+  .ficha dt { color: var(--cinza); }
+  .ficha dd { margin: 0; font-weight: 600; text-align: right; }
+  .codigo { font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--vinho); }
+  .nota { color: var(--cinza); font-size: 14.5px; margin: 16px auto 0; max-width: 44ch; }
+  .pilha { display: grid; gap: 10px; margin-top: 22px; }
+
+  .carregando { text-align: center; padding: 40px 0; color: var(--cinza); }
+  .carregando .celula { width: 56px; height: 56px; margin: 0 auto 12px; animation: pulsa 1.4s ease-in-out infinite; }
+  @keyframes pulsa { 50% { transform: scale(.86); opacity: .6; } }
+
+  .rodape { text-align: center; color: var(--cinza-claro); font-size: 13px; margin-top: 26px; line-height: 1.7; }
+  .rodape img { width: 34px; height: auto; opacity: .75; display: block; margin: 0 auto 6px; }
+  [tabindex="-1"]:focus { outline: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .ok .celula path { stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="topo">
+  <img src="logo-horizontal.png" alt="Karina Macedo, hematologia veterinária especializada" width="760" height="180">
+</header>
+
+<main class="casca">
+  <ol class="passos" id="passos" aria-label="Etapas do agendamento">
+    <li><button type="button" data-ir="1">Clínica</button></li>
+    <li><button type="button" data-ir="2">Dia e horário</button></li>
+    <li><button type="button" data-ir="3">Seus dados</button></li>
+    <li><button type="button" data-ir="4">Pronto</button></li>
+  </ol>
+
+  <div class="painel" id="painel">
+    <div class="carregando" id="carregando">
+      <svg class="celula" viewBox="0 0 96 96" aria-hidden="true"><defs><radialGradient id="g0"><stop offset=".28" stop-color="#F6E3E6"/><stop offset=".62" stop-color="#C9707E"/><stop offset="1" stop-color="#E9C2C8"/></radialGradient></defs><circle cx="48" cy="48" r="44" fill="url(#g0)"/></svg>
+      Carregando a agenda…
+    </div>
+
+    <section class="etapa" id="etapa1" hidden aria-labelledby="t1">
+      <h1 id="t1" tabindex="-1">Onde você quer ser atendido?</h1>
+      <p class="sub">Escolha a clínica. Os horários livres aparecem no próximo passo.</p>
+      <div class="clinicas" id="clinicas"></div>
+    </section>
+
+    <section class="etapa" id="etapa2" hidden aria-labelledby="t2">
+      <h1 id="t2" tabindex="-1">Escolha o dia</h1>
+      <p class="sub" id="sub2"></p>
+      <div id="calendario"></div>
+      <div class="horarios" id="horarios" hidden>
+        <h2 id="tituloHorarios"></h2>
+        <div class="slots" id="slots" role="group" aria-labelledby="tituloHorarios"></div>
+      </div>
+      <div class="acoes"><button class="btn" id="ir3" type="button" disabled>Continuar</button></div>
+    </section>
+
+    <section class="etapa" id="etapa3" hidden aria-labelledby="t3">
+      <h1 id="t3" tabindex="-1">Dados para a consulta</h1>
+      <p class="sub">Leva menos de um minuto. Assim a consulta já começa com tudo em mãos.</p>
+      <div class="resumo" id="resumo"></div>
+      <div class="alerta" id="erroEnvio" role="alert" hidden></div>
+      <form id="form" novalidate>
+        <div id="campos"></div>
+        <div class="hp" aria-hidden="true"><label>Site <input name="site" id="site" tabindex="-1" autocomplete="off"></label></div>
+        <label class="aceite"><input type="checkbox" id="aceite"> <span id="textoAceite"></span></label>
+        <button class="btn" id="confirmar" type="submit">Confirmar agendamento</button>
+      </form>
+    </section>
+
+    <section class="etapa ok" id="etapa4" hidden aria-labelledby="t4">
+      <svg class="celula" viewBox="0 0 96 96" aria-hidden="true">
+        <defs><radialGradient id="g1"><stop offset=".26" stop-color="#93374A"/><stop offset=".6" stop-color="#6A1F2E"/><stop offset="1" stop-color="#8A3443"/></radialGradient></defs>
+        <circle class="disco" cx="48" cy="48" r="44" fill="url(#g1)"/>
+        <path d="M31 49 l11 11 l23 -24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1 id="t4" tabindex="-1">Consulta agendada</h1>
+      <p class="sub" style="margin:0 auto" id="okSub"></p>
+      <dl class="ficha" id="ficha"></dl>
+      <p class="nota" id="okNota"></p>
+      <div class="pilha">
+        <a class="btn zap" id="okZap" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>
+          Avisar a Dra. Karina no WhatsApp
+        </a>
+        <a class="btn sec" id="okAgenda" target="_blank" rel="noopener">Salvar na minha agenda</a>
+        <a class="btn sec" id="okMapa" target="_blank" rel="noopener">Como chegar</a>
+      </div>
+    </section>
+  </div>
+
+  <footer class="rodape" id="rodape">
+    <img src="logo-simbolo.png" alt="" width="240" height="226">
+    <span id="rodapeTexto">Karina Macedo, médica veterinária<br>Hematologia veterinária especializada</span>
+  </footer>
+</main>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var API = (window.AGENDA_CONFIG || {}).API_URL || '';
+  var MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  var DIAS = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+  var DIAS_CAP = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+
+  var D = null;                    // dados vindos da API
+  var S = { etapa: 1, clinica: null, data: null, hora: null, mes: null, valores: {}, feitas: 0, resultado: null };
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- API ---------- */
+  function api(corpo) {
+    if (!API) return Promise.reject(new Error('A agenda ainda está sendo configurada. Tente novamente mais tarde.'));
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corpo) })
+      .then(function (r) { if (!r.ok) throw new Error('rede'); return r.json(); });
+  }
+
+  function carregar(depois) {
+    return api({ acao: 'inicio' }).then(function (r) {
+      if (!r.ok) throw new Error(r.erro || 'Não foi possível carregar a agenda.');
+      D = r;
+      if (depois) depois();
+    });
+  }
+
+  /* ---------- Utilitários ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function semana(ds) { return new Date(ds + 'T12:00:00Z').getUTCDay(); }
+  function dataLonga(ds) { var p = ds.split('-'); return DIAS[semana(ds)] + ', ' + (+p[2]) + ' de ' + MESES[+p[1] - 1]; }
+  function dataCurta(ds) { var p = ds.split('-'); return p[2] + '/' + p[1]; }
+  function horaBonita(h) { var p = h.split(':'); return (+p[0]) + 'h' + (p[1] !== '00' ? p[1] : ''); }
+  function clinicaAtual() { return D.clinicas.filter(function (c) { return c.id === S.clinica; })[0]; }
+  function dispClinica() { return (D.disponibilidade && D.disponibilidade[S.clinica]) || {}; }
+  function zap(texto) { return 'https://wa.me/' + (D.profissional.whatsapp || '') + (texto ? '?text=' + encodeURIComponent(texto) : ''); }
+  function primeiroNome() { return (D.profissional.nome || '').replace(/^(Dra?\.?)\s+/i, '$1 ').split(' ').slice(0, 2).join(' '); }
+
+  function resumoHorarios(h) {
+    var por = {};
+    for (var d = 0; d < 7; d++) {
+      var f = h[String(d)];
+      if (f && f.length) {
+        var t = f.map(function (x) { return 'das ' + horaBonita(x[0]) + ' às ' + horaBonita(x[1]); }).join(' e ');
+        (por[t] = por[t] || []).push(d);
+      }
+    }
+    var linhas = Object.keys(por).map(function (t) {
+      var ds = por[t], txt;
+      var seguidos = ds.length > 2 && ds[ds.length - 1] - ds[0] === ds.length - 1;
+      if (seguidos) txt = DIAS_CAP[ds[0]] + ' a ' + DIAS[ds[ds.length - 1]];
+      else if (ds.length === 1) txt = DIAS_CAP[ds[0]];
+      else txt = DIAS_CAP[ds[0]] + (ds.length > 2 ? ', ' + ds.slice(1, -1).map(function (x) { return DIAS[x]; }).join(', ') : '') + ' e ' + DIAS[ds[ds.length - 1]];
+      return txt + ', ' + t;
+    });
+    return linhas.join('. ');
+  }
+
+  /* ---------- Navegação ---------- */
+  function ir(n) {
+    S.etapa = n;
+    for (var i = 1; i <= 4; i++) $('etapa' + i).hidden = i !== n;
+    $('carregando').hidden = true;
+    var lis = $('passos').children;
+    for (var j = 0; j < 4; j++) {
+      lis[j].className = j + 1 === n ? 'atual' : (j + 1 < n && n < 4 ? 'feito' : (n === 4 ? 'feito' : ''));
+      var b = lis[j].firstElementChild;
+      if (j + 1 === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    }
+    if (n === 1) desenharClinicas();
+    if (n === 2) desenharCalendario();
+    if (n === 3) desenharFormulario();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    var t = $('t' + n); if (t) t.focus({ preventScroll: true });
+  }
+  $('passos').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var n = +b.getAttribute('data-ir');
+    if (S.etapa === 4 || n >= S.etapa) return;
+    ir(n);
+  });
+
+  /* ---------- Etapa 1: clínica ---------- */
+  function desenharClinicas() {
+    var box = $('clinicas');
+    if (!D.clinicas.length) { box.innerHTML = '<p class="vazio">Nenhuma clínica disponível para agendamento no momento.</p>'; return; }
+    box.innerHTML = D.clinicas.map(function (c) {
+      return '<div><button type="button" class="clinica" data-id="' + esc(c.id) + '" aria-pressed="' + (S.clinica === c.id) + '">' +
+        '<span class="nome">' + esc(c.nome) + '</span><span class="marca" aria-hidden="true"></span>' +
+        '<span class="end">' + esc(c.endereco) + '</span>' +
+        '<span class="hor">' + esc(resumoHorarios(c.horarios || {})) + '</span>' +
+        '</button>' +
+        (c.endereco ? '<a class="mapa" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.nome + ', ' + c.endereco) + '">Ver no mapa</a>' : '') +
+        '</div>';
+    }).join('');
+  }
+  $('clinicas').addEventListener('click', function (e) {
+    var b = e.target.closest('.clinica'); if (!b) return;
+    var id = b.getAttribute('data-id');
+    if (S.clinica !== id) { S.clinica = id; S.data = null; S.hora = null; S.mes = null; }
+    ir(2);
+  });
+
+  /* ---------- Etapa 2: calendário ---------- */
+  function mesesPermitidos() {
+    var ini = D.hoje.slice(0, 7);
+    var fimD = new Date(D.hoje + 'T12:00:00Z'); fimD.setUTCDate(fimD.getUTCDate() + D.agenda.diasAFrente);
+    return [ini, fimD.toISOString().slice(0, 7)];
+  }
+  function trocarMes(ym, delta) {
+    var p = ym.split('-').map(Number); var d = new Date(Date.UTC(p[0], p[1] - 1 + delta, 1));
+    return d.toISOString().slice(0, 7);
+  }
+  function desenharCalendario() {
+    var c = clinicaAtual(); var disp = dispClinica(); var datas = Object.keys(disp).sort();
+    $('sub2').innerHTML = 'Atendimento na <b>' + esc(c.nome) + '</b>. Os dias marcados têm horário livre.';
+    var cal = $('calendario');
+    if (!datas.length) {
+      cal.innerHTML = '<p class="vazio">Não há horários livres nos próximos dias nesta clínica. Fale com a ' + esc(primeiroNome()) +
+        ' pelo <a target="_blank" rel="noopener" href="' + zap('Olá! Não encontrei horário livre na ' + c.nome + '. Pode me ajudar a agendar?') + '">WhatsApp</a> ou escolha a outra clínica.</p>';
+      $('horarios').hidden = true; $('ir3').disabled = true; return;
+    }
+    if (!S.mes) S.mes = (S.data || datas[0]).slice(0, 7);
+    var lim = mesesPermitidos();
+    var p = S.mes.split('-').map(Number);
+    var primeiro = new Date(Date.UTC(p[0], p[1] - 1, 1, 12));
+    var nDias = new Date(Date.UTC(p[0], p[1], 0)).getUTCDate();
+    var h = '<div class="mes"><button type="button" class="seta" id="mesAnt" aria-label="Mês anterior"' + (S.mes <= lim[0] ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<strong aria-live="polite">' + MESES[p[1] - 1] + ' de ' + p[0] + '</strong>' +
+      '<button type="button" class="seta" id="mesProx" aria-label="Próximo mês"' + (S.mes >= lim[1] ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>';
+    h += '<div class="grade" role="grid">';
+    ['D','S','T','Q','Q','S','S'].forEach(function (l, i) { h += '<div class="sem" aria-hidden="true" title="' + DIAS_CAP[i] + '">' + l + '</div>'; });
+    for (var b = 0; b < primeiro.getUTCDay(); b++) h += '<span></span>';
+    for (var d = 1; d <= nDias; d++) {
+      var ds = S.mes + '-' + String(d).padStart(2, '0');
+      var livres = disp[ds];
+      var cls = 'dia' + (livres ? ' livre' : '') + (ds === S.data ? ' escolhido' : '') + (ds === D.hoje ? ' hoje' : '');
+      var rot = dataLonga(ds) + (livres ? ', ' + livres.length + (livres.length > 1 ? ' horários livres' : ' horário livre') : ', sem horário');
+      h += '<button type="button" class="' + cls + '" data-dia="' + ds + '" aria-label="' + rot + '"' + (livres ? '' : ' disabled') + (ds === S.data ? ' aria-pressed="true"' : '') + '>' + d + '</button>';
+    }
+    h += '</div><p class="legenda"><i aria-hidden="true"></i> Dia com horário livre</p>';
+    cal.innerHTML = h;
+    desenharSlots();
+  }
+  $('calendario').addEventListener('click', function (e) {
+    if (e.target.closest('#mesAnt')) { S.mes = trocarMes(S.mes, -1); desenharCalendario(); return; }
+    if (e.target.closest('#mesProx')) { S.mes = trocarMes(S.mes, 1); desenharCalendario(); return; }
+    var b = e.target.closest('.dia.livre'); if (!b) return;
+    S.data = b.getAttribute('data-dia'); S.hora = null;
+    desenharCalendario();
+    $('horarios').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  function desenharSlots() {
+    var livres = S.data ? dispClinica()[S.data] : null;
+    if (!livres) { $('horarios').hidden = true; S.data = null; S.hora = null; $('ir3').disabled = true; return; }
+    $('horarios').hidden = false;
+    $('tituloHorarios').textContent = 'Horários de ' + dataLonga(S.data);
+    $('slots').innerHTML = livres.map(function (h) {
+      return '<button type="button" class="slot" data-hora="' + h + '" aria-pressed="' + (S.hora === h) + '">' + h + '</button>';
+    }).join('');
+    $('ir3').disabled = !S.hora;
+  }
+  $('slots').addEventListener('click', function (e) {
+    var b = e.target.closest('.slot'); if (!b) return;
+    S.hora = b.getAttribute('data-hora'); desenharSlots();
+  });
+  $('ir3').addEventListener('click', function () { if (S.data && S.hora) ir(3); });
+
+  /* ---------- Etapa 3: dados ---------- */
+  function desenharFormulario() {
+    var c = clinicaAtual();
+    $('resumo').innerHTML =
+      '<svg class="gota" viewBox="0 0 96 96" aria-hidden="true"><defs><radialGradient id="g2"><stop offset=".26" stop-color="#F6E3E6"/><stop offset=".62" stop-color="#B85A69"/><stop offset="1" stop-color="#E0AEB6"/></radialGradient></defs><circle cx="48" cy="48" r="44" fill="url(#g2)"/></svg>' +
+      '<p><b>' + esc(c.nome) + '</b><br>' + esc(dataLonga(S.data)) + ', às ' + esc(S.hora) + '</p>' +
+      '<button type="button" id="alterar">Alterar</button>';
+    $('textoAceite').textContent = 'Concordo que meus dados e os do meu animal sejam usados para este agendamento e para o atendimento com a ' + primeiroNome() + '.';
+    $('erroEnvio').hidden = true;
+
+    var html = '', fila = [];
+    D.campos.forEach(function (f) {
+      var curto = f.tipo === 'numero' || (f.tipo === 'selecao' && f.opcoes.length > 4) || f.tipo === 'cpf' || f.tipo === 'telefone';
+      var bloco = campoHtml(f);
+      if (curto) { fila.push(bloco); if (fila.length === 2) { html += '<div class="duplo">' + fila.join('') + '</div>'; fila = []; } }
+      else { if (fila.length) { html += '<div class="duplo">' + fila.join('') + '</div>'; fila = []; } html += bloco; }
+    });
+    if (fila.length) html += '<div class="duplo">' + fila.join('') + '</div>';
+    $('campos').innerHTML = html;
+  }
+  $('resumo').addEventListener('click', function (e) { if (e.target.id === 'alterar') ir(2); });
+
+  function campoHtml(f) {
+    var id = 'c_' + f.id, v = S.valores[f.id] || '';
+    var opc = f.obrigatorio ? '' : ' <span class="opc">(opcional)</span>';
+    var ajuda = f.ajuda && f.ajuda.toLowerCase() !== 'opcional' ? '<span class="ajuda" id="a_' + f.id + '">' + esc(f.ajuda) + '</span>' : '';
+    var desc = ' aria-describedby="m_' + f.id + (ajuda ? ' a_' + f.id : '') + '"';
+    var req = f.obrigatorio ? ' required aria-required="true"' : '';
+    var ctrl;
+    if (f.tipo === 'selecao' && f.opcoes.length <= 4) {
+      ctrl = '<div class="chips" role="radiogroup" aria-labelledby="r_' + f.id + '">' + f.opcoes.map(function (o) {
+        return '<label><input type="radio" name="' + id + '" value="' + esc(o) + '"' + (v === o ? ' checked' : '') + '><span>' + esc(o) + '</span></label>';
+      }).join('') + '</div>';
+      return '<div class="campo" data-campo="' + esc(f.id) + '"><span class="rot" id="r_' + f.id + '">' + esc(f.rotulo) + opc + '</span>' + ctrl + ajuda + '<span class="msg" id="m_' + f.id + '" aria-live="polite"></span></div>';
+    }
+    if (f.tipo === 'selecao') {
+      ctrl = '<select id="' + id + '"' + req + desc + '><option value="">Selecione</option>' + f.opcoes.map(function (o) {
+        return '<option' + (v === o ? ' selected' : '') + '>' + esc(o) + '</option>';
+      }).join('') + '</select>';
+    } else if (f.tipo === 'textoLongo') {
+      ctrl = '<textarea id="' + id + '"' + req + desc + ' maxlength="1000">' + esc(v) + '</textarea>';
+    } else {
+      var t = { cpf: 'text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00', telefone: 'tel" inputmode="tel" autocomplete="tel-national" maxlength="15" placeholder="(85) 90000-0000', email: 'email" autocomplete="email', numero: 'text" inputmode="decimal" autocomplete="off', texto: 'text' }[f.tipo] || 'text';
+      var auto = f.id === 'tutor' ? ' autocomplete="name"' : '';
+      ctrl = '<input type="' + t + '" id="' + id + '" value="' + esc(v) + '"' + auto + req + desc + ' maxlength="' + (f.tipo === 'cpf' ? 14 : 200) + '">';
+    }
+    return '<div class="campo" data-campo="' + esc(f.id) + '"><label for="' + id + '">' + esc(f.rotulo) + opc + '</label>' + ctrl + ajuda + '<span class="msg" id="m_' + f.id + '" aria-live="polite"></span></div>';
+  }
+
+  function mascaraCpf(v) { var d = v.replace(/\D/g, '').slice(0, 11); return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); }
+  function mascaraTel(v) {
+    var d = v.replace(/\D/g, '').slice(0, 11);
+    if (d.length <= 2) return d.length ? '(' + d : '';
+    if (d.length <= 6) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
+    if (d.length <= 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+  }
+  function cpfValido(cpf) {
+    var d = cpf.replace(/\D/g, '');
+    if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+    for (var t = 9; t < 11; t++) { var s = 0; for (var i = 0; i < t; i++) s += +d[i] * (t + 1 - i); if (((s * 10) % 11) % 10 !== +d[t]) return false; }
+    return true;
+  }
+  function campoPorId(id) { return D.campos.filter(function (f) { return f.id === id; })[0]; }
+  function lerValor(f) {
+    if (f.tipo === 'selecao' && f.opcoes.length <= 4) { var r = document.querySelector('input[name="c_' + f.id + '"]:checked'); return r ? r.value : ''; }
+    var el = $('c_' + f.id); return el ? el.value.trim() : '';
+  }
+  function validar(f, mostrar) {
+    var v = lerValor(f), m = '';
+    if (!v) { if (f.obrigatorio) m = f.tipo === 'selecao' ? 'Escolha uma opção.' : 'Preencha este campo.'; }
+    else if (f.tipo === 'cpf' && !cpfValido(v)) m = 'Confira o CPF. Algum número parece estar errado.';
+    else if (f.tipo === 'telefone' && v.replace(/\D/g, '').length < 10) m = 'Informe o número com DDD.';
+    else if (f.tipo === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) m = 'Confira o e-mail.';
+    else if (f.tipo === 'numero' && isNaN(parseFloat(v.replace(',', '.')))) m = 'Use apenas números. Exemplo: 8,5';
+    if (mostrar) {
+      var box = document.querySelector('[data-campo="' + f.id + '"]');
+      if (box) { box.classList.toggle('invalido', !!m); $('m_' + f.id).textContent = m; var ctl = $('c_' + f.id); if (ctl) ctl.setAttribute('aria-invalid', m ? 'true' : 'false'); }
+    }
+    return !m;
+  }
+  $('campos').addEventListener('input', function (e) {
+    var box = e.target.closest('[data-campo]'); if (!box) return;
+    var f = campoPorId(box.getAttribute('data-campo'));
+    if (f.tipo === 'cpf') e.target.value = mascaraCpf(e.target.value);
+    if (f.tipo === 'telefone') e.target.value = mascaraTel(e.target.value);
+    if (f.tipo === 'numero') e.target.value = e.target.value.replace(/[^\d,\.]/g, '');
+    S.valores[f.id] = lerValor(f);
+    if (box.classList.contains('invalido')) validar(f, true);
+  });
+  $('campos').addEventListener('change', function (e) {
+    var box = e.target.closest('[data-campo]'); if (!box) return;
+    var f = campoPorId(box.getAttribute('data-campo')); S.valores[f.id] = lerValor(f);
+    if (box.classList.contains('invalido')) validar(f, true);
+  });
+  $('campos').addEventListener('focusout', function (e) {
+    var box = e.target.closest('[data-campo]'); if (!box || e.target.type === 'radio') return;
+    var f = campoPorId(box.getAttribute('data-campo')); if (lerValor(f)) validar(f, true);
+  });
+
+  $('aceite').addEventListener('change', function () { if (this.checked) $('erroEnvio').hidden = true; });
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var primeiroErro = null, dados = {};
+    D.campos.forEach(function (f) { if (!validar(f, true) && !primeiroErro) primeiroErro = f; dados[f.id] = lerValor(f); });
+    if (primeiroErro) {
+      var alvo = $('c_' + primeiroErro.id) || document.querySelector('input[name="c_' + primeiroErro.id + '"]');
+      if (alvo) alvo.focus();
+      return;
+    }
+    if (!$('aceite').checked) { mostrarErro('Para continuar, marque que concorda com o uso dos dados para o agendamento.'); $('aceite').focus(); return; }
+    var btn = $('confirmar');
+    btn.disabled = true; btn.innerHTML = '<span class="gira" aria-hidden="true"></span> Confirmando…';
+    api({ acao: 'agendar', clinicaId: S.clinica, data: S.data, hora: S.hora, dados: dados, consentimento: true, site: $('site').value })
+      .then(function (r) {
+        if (r.ok) { S.resultado = r; S.dados = dados; mostrarConfirmacao(); return; }
+        if (r.codigo === 'OCUPADO') {
+          return carregar(function () { S.hora = null; ir(2); avisoCalendario(r.erro); });
+        }
+        mostrarErro(r.erro || 'Não foi possível concluir. Tente novamente.');
+      })
+      .catch(function () { mostrarErro('Sem conexão com a agenda. Verifique sua internet e toque em "Confirmar agendamento" de novo.'); })
+      .then(function () { btn.disabled = false; btn.textContent = 'Confirmar agendamento'; });
+  });
+  function mostrarErro(m) { var a = $('erroEnvio'); a.textContent = m; a.hidden = false; a.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function avisoCalendario(m) {
+    var p = document.createElement('p'); p.className = 'alerta'; p.setAttribute('role', 'alert'); p.textContent = m;
+    $('calendario').insertBefore(p, $('calendario').firstChild);
+  }
+
+  /* ---------- Etapa 4: confirmação ---------- */
+  function gcalData(ds, h) { return new Date(ds + 'T' + h + ':00-03:00').toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+  function mostrarConfirmacao() {
+    var r = S.resultado, d = S.dados, c = clinicaAtual();
+    var animal = d.animal ? d.animal + (d.especie ? ' (' + d.especie + ')' : '') : '';
+    $('okSub').textContent = 'Está tudo certo. Guarde o código abaixo caso precise falar sobre esta consulta.';
+    var linhas = [
+      ['Clínica', r.clinica.nome],
+      ['Dia', dataLonga(r.data)],
+      ['Horário', r.hora + ' às ' + r.fim]
+    ];
+    if (animal) linhas.push(['Paciente', animal]);
+    linhas.push(['Código', '<span class="codigo">' + esc(r.codigo) + '</span>']);
+    $('ficha').innerHTML = linhas.map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + (l[0] === 'Código' ? l[1] : esc(l[1])) + '</dd></div>'; }).join('');
+    $('okNota').textContent = D.agenda.mensagemConfirmacao || '';
+    var p = r.data.split('-');
+    var msg = 'Olá, ' + primeiroNome() + '! Agendei uma consulta pelo site.\n\n' +
+      (animal ? 'Paciente: ' + animal + '\n' : '') +
+      (d.tutor ? 'Tutor: ' + d.tutor + '\n' : '') +
+      'Clínica: ' + r.clinica.nome + '\n' +
+      'Dia: ' + DIAS[semana(r.data)] + ', ' + p[2] + '/' + p[1] + ' às ' + r.hora + '\n' +
+      'Código: ' + r.codigo;
+    $('okZap').href = zap(msg);
+    $('okZap').hidden = !D.profissional.whatsapp;
+    $('okAgenda').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+      '&text=' + encodeURIComponent('Consulta' + (d.animal ? ' de ' + d.animal : '') + ' com ' + primeiroNome()) +
+      '&dates=' + gcalData(r.data, r.hora) + '/' + gcalData(r.data, r.fim) +
+      '&location=' + encodeURIComponent(r.clinica.nome + ', ' + (r.clinica.endereco || '')) +
+      '&details=' + encodeURIComponent('Código ' + r.codigo + '. ' + (D.agenda.mensagemConfirmacao || ''));
+    $('okMapa').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.nome + ', ' + c.endereco);
+    ir(4);
+  }
+
+  /* ---------- Início ---------- */
+  function falhaInicial(m) {
+    $('carregando').innerHTML = '<p class="vazio" style="text-align:left">' + esc(m || 'Não foi possível carregar a agenda. Verifique sua conexão.') +
+      '</p><div class="acoes"><button class="btn" type="button" id="tentar">Tentar de novo</button></div>';
+    $('tentar').onclick = function () { location.reload(); };
+  }
+  carregar(function () {
+    if (D.profissional && D.profissional.crmv) {
+      $('rodapeTexto').innerHTML = esc(D.profissional.nome.replace(/^Dra?\.?\s+/i, '')) + ', médica veterinária, ' + esc(D.profissional.crmv) + '<br>' + esc(D.profissional.titulo || '');
+    }
+    if (D.clinicas.length === 1) { S.clinica = D.clinicas[0].id; }
+    ir(1);
+  }).catch(function (e) { falhaInicial(e && e.message !== 'rede' && e.message !== 'Failed to fetch' ? e.message : null); });
+})();
+</script>
+</body>
+</html>

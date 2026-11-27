@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda · Karina Macedo</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#722331">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda Karina">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --vinho: #722331; --vinho-escuro: #561826; --cobre: #8A3A3A; --rosa: #F3E4E7; --rosa-borda: #E5CDD2;
+    --porcelana: #F8F4F5; --branco: #fff; --tinta: #2B2628; --cinza: #5E585A; --cinza-claro: #8D8688;
+    --linha: #E8DFE1; --erro: #A3242A; --verde: #1F7A47; --hora: 64px;
+    --serif: 'Gloock', Georgia, serif; --sans: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--porcelana); color: var(--tinta); font: 400 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--vinho); }
+  :focus-visible { outline: 3px solid var(--vinho); outline-offset: 2px; border-radius: 6px; }
+  [hidden] { display: none !important; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 400; color: var(--vinho); margin: 0; line-height: 1.15; }
+  h1 { font-size: 26px; } h2 { font-size: 22px; } h3 { font-size: 19px; }
+
+  /* Login */
+  .login { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+  .login form { width: min(380px, 100%); background: var(--branco); border-radius: 22px; padding: 34px 28px; text-align: center; box-shadow: 0 18px 40px -28px rgba(114,35,49,.4); }
+  .login img { width: 64px; height: auto; margin-bottom: 14px; }
+  .login p { color: var(--cinza); margin: 6px 0 22px; }
+  .login input[type=password] { text-align: center; }
+  .login .chave { justify-content: center; font-size: 14px; color: var(--cinza); }
+
+  /* Estrutura */
+  .barra { background: var(--branco); border-bottom: 1px solid var(--linha); position: sticky; top: 0; z-index: 5; padding-top: env(safe-area-inset-top); }
+  .barra .in { max-width: 1080px; margin: 0 auto; padding: 12px 18px 0; }
+  .barra .topo { display: flex; align-items: center; gap: 12px; }
+  .barra .topo img { width: 34px; height: auto; }
+  .barra .topo h1 { font-size: 21px; flex: 1; }
+  .sair { border: 0; background: none; color: var(--cinza); cursor: pointer; font-weight: 600; font-size: 13.5px; padding: 6px; }
+  .abas { display: flex; gap: 4px; overflow-x: auto; margin-top: 10px; scrollbar-width: none; }
+  .abas::-webkit-scrollbar { display: none; }
+  .abas button { border: 0; background: none; padding: 10px 12px 12px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--cinza); white-space: nowrap; border-bottom: 3px solid transparent; }
+  .abas button[aria-selected="true"] { color: var(--vinho); border-bottom-color: var(--vinho); }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px 18px 120px; }
+  .intro { color: var(--cinza); margin: 6px 0 20px; max-width: 70ch; }
+  .bloco { background: var(--branco); border-radius: 18px; padding: 20px; margin-bottom: 14px; border: 1px solid var(--linha); }
+
+  /* Formulários */
+  label.c { display: block; font-weight: 600; font-size: 13.5px; margin: 0 0 14px; }
+  label.c > span.d { display: block; font-weight: 400; color: var(--cinza-claro); font-size: 12.5px; margin-top: 3px; }
+  input[type=text], input[type=password], input[type=email], input[type=tel], input[type=number], input[type=date], input[type=time], select, textarea {
+    display: block; width: 100%; margin-top: 5px; padding: 10px 12px; border: 1.5px solid var(--linha); border-radius: 10px; background: #fff; font-size: 16px;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--vinho); box-shadow: 0 0 0 3px rgba(114,35,49,.12); }
+  textarea { min-height: 80px; resize: vertical; }
+  .g2 { display: grid; gap: 0 14px; } @media (min-width: 640px) { .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: 1fr 1fr 1fr; } }
+  .chave { display: flex; align-items: center; gap: 10px; font-weight: 500; margin: 6px 0 12px; cursor: pointer; }
+  .chave input { width: 18px; height: 18px; accent-color: var(--vinho); flex: none; margin: 0; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 12px; border: 0; cursor: pointer; font-weight: 600; background: var(--vinho); color: #fff; text-decoration: none; font-size: 15px; }
+  .btn:hover { background: var(--vinho-escuro); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.sec { background: #fff; color: var(--vinho); border: 1.5px solid var(--rosa-borda); }
+  .btn.sec:hover { background: var(--rosa); }
+  .btn.mini { padding: 7px 12px; font-size: 13.5px; border-radius: 10px; }
+  .btn.perigo { background: #fff; color: var(--erro); border: 1.5px solid #EBC5C7; }
+  .btn.perigo:hover { background: #FBECEC; }
+  .btn.zap { background: #1F8F4E; } .btn.zap:hover { background: #18773F; }
+  .btn.cheio { width: 100%; }
+  .txtbtn { border: 0; background: none; color: var(--vinho); font-weight: 600; cursor: pointer; padding: 6px 4px; font-size: 13.5px; }
+  .txtbtn.perigo { color: var(--erro); }
+  .seg { display: inline-flex; background: #EFE7E9; border-radius: 12px; padding: 3px; }
+  .seg button { border: 0; background: none; padding: 8px 14px; border-radius: 9px; font-weight: 600; font-size: 13.5px; color: var(--cinza); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #fff; color: var(--vinho); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .selo { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 7px; background: #EEE; color: var(--cinza); margin-left: 6px; vertical-align: 1px; }
+  .selo.nova { background: var(--vinho); color: #fff; }
+
+  /* Banner instalar */
+  .instalar { display: flex; align-items: center; gap: 14px; background: var(--rosa); border-radius: 16px; padding: 12px 14px; margin-bottom: 16px; }
+  .instalar img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+  .instalar p { margin: 0; font-size: 14px; flex: 1; }
+  .instalar .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+  /* Agenda */
+  .cal-barra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cal-titulo { font-family: var(--serif); font-size: 21px; color: var(--tinta); flex: 1; min-width: 180px; }
+  .redondo { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--linha); background: #fff; cursor: pointer; display: inline-grid; place-items: center; }
+  .redondo svg { width: 17px; height: 17px; stroke: var(--vinho); fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .legenda-cli { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--cinza); margin: -4px 0 12px; }
+  .legenda-cli i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
+
+  .cal { background: #fff; border: 1px solid var(--linha); border-radius: 18px; overflow: hidden; }
+  .cal-cab, .cal-corpo { display: grid; grid-template-columns: 50px repeat(var(--cols), 1fr); }
+  .cal-cab { border-bottom: 1px solid var(--linha); }
+  .cal-cab div { text-align: center; padding: 10px 2px 8px; font-size: 12.5px; color: var(--cinza); font-weight: 600; }
+  .cal-cab b { display: block; margin: 3px auto 0; width: 32px; height: 32px; line-height: 32px; border-radius: 50%; font-size: 16px; color: var(--tinta); }
+  .cal-cab .hoje b { background: var(--vinho); color: #fff; }
+  .cal-cab .fds { color: var(--cinza-claro); }
+  .horas { position: relative; }
+  .horas span { position: absolute; right: 8px; transform: translateY(-50%); font-size: 11.5px; color: var(--cinza-claro); font-variant-numeric: tabular-nums; }
+  .col { position: relative; border-left: 1px solid var(--linha);
+    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hora) - 1px), var(--linha) calc(var(--hora) - 1px), var(--linha) var(--hora)); }
+  .expediente { position: absolute; left: 0; right: 0; background: rgba(243, 228, 231, .55); }
+  .bloq { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, #EEE6E8 0 6px, #F8F4F5 6px 12px); color: var(--cinza); font-size: 11.5px; font-weight: 600; padding: 4px 6px; overflow: hidden; }
+  .ev { position: absolute; left: 4px; right: 4px; border-radius: 10px; padding: 6px 8px; border: 0; border-left: 4px solid var(--cor); background: var(--fundo); text-align: left; cursor: pointer; overflow: hidden; font-size: 12.5px; line-height: 1.3; color: var(--tinta); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .ev:hover { filter: brightness(.97); }
+  .ev b { display: block; font-size: 13px; }
+  .ev .t { font-weight: 700; color: var(--cor-texto); font-variant-numeric: tabular-nums; }
+  .ev .c { color: var(--cinza); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .agora { position: absolute; left: -1px; right: 0; height: 2px; background: #C62828; z-index: 2; pointer-events: none; }
+  .agora::before { content: ''; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #C62828; }
+  .folga { position: absolute; inset: 0; display: grid; place-items: center; color: var(--cinza-claro); font-size: 13px; text-align: center; padding: 10px; }
+  .faixa-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 12px; }
+  .faixa-dias button { background: #fff; border-radius: 14px; padding: 8px 0 6px; cursor: pointer; font-size: 12px; color: var(--cinza); font-weight: 600; border: 1.5px solid var(--linha); position: relative; }
+  .faixa-dias button b { display: block; font-size: 17px; color: var(--tinta); }
+  .faixa-dias button.hoje b { color: var(--vinho); }
+  .faixa-dias button[aria-pressed="true"] { background: var(--vinho); border-color: var(--vinho); color: #F3DDE1; }
+  .faixa-dias button[aria-pressed="true"] b { color: #fff; }
+  .faixa-dias .pts { display: flex; justify-content: center; gap: 3px; height: 6px; margin-top: 3px; }
+  .faixa-dias .pts i { width: 5px; height: 5px; border-radius: 50%; background: var(--cor); }
+  .faixa-dias button[aria-pressed="true"] .pts i { background: #fff; }
+
+  /* Lista */
+  .filtros { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .filtros select { width: auto; margin: 0; }
+  .dia-t { font-family: var(--serif); font-size: 19px; color: var(--tinta); margin: 22px 0 10px; }
+  .ag { display: grid; grid-template-columns: 64px 1fr auto; gap: 4px 14px; align-items: center; background: #fff; border: 1px solid var(--linha); border-left: 4px solid var(--cor, var(--vinho)); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; width: 100%; text-align: left; }
+  .ag:hover { background: #FFFCFC; }
+  .ag.cancelado { opacity: .55; border-left-color: var(--cinza-claro); }
+  .ag .h { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--vinho); }
+  .ag .h small { display: block; font-weight: 500; font-size: 12px; color: var(--cinza-claro); }
+  .ag .q b { font-size: 15.5px; }
+  .ag .q .m { color: var(--cinza); font-size: 13.5px; }
+  .ag .seta { color: var(--cinza-claro); font-size: 20px; }
+  .vazio { text-align: center; color: var(--cinza); padding: 36px 16px; background: #fff; border-radius: 18px; border: 1px dashed var(--rosa-borda); }
+
+  /* Ficha (janela) */
+  dialog { border: 0; border-radius: 22px; padding: 0; width: min(480px, calc(100% - 24px)); max-height: calc(100dvh - 40px); box-shadow: 0 30px 60px -20px rgba(43,38,40,.45); }
+  dialog::backdrop { background: rgba(43, 38, 40, .45); }
+  .ficha-in { padding: 22px 22px 20px; }
+  .ficha-topo { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+  .ficha-topo .tarja { width: 6px; align-self: stretch; border-radius: 6px; background: var(--cor); }
+  .ficha-topo div { flex: 1; }
+  .ficha-topo p { margin: 4px 0 0; color: var(--cinza); }
+  .fechar { border: 0; background: #F1EBEC; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 20px; line-height: 1; color: var(--cinza); flex: none; }
+  .ficha-in dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 18px; font-size: 14.5px; }
+  .ficha-in dt { color: var(--cinza); } .ficha-in dd { margin: 0; font-weight: 500; word-break: break-word; }
+  .ficha-acts { display: grid; gap: 8px; }
+  .confirma { background: #FBECEC; border-radius: 12px; padding: 12px; color: var(--erro); font-weight: 600; font-size: 14px; }
+  .confirma div { display: flex; gap: 8px; margin-top: 10px; }
+
+  /* Clínicas e horários */
+  .cli-cab { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .cli-cab h3 { flex: 1; }
+  .amostra { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 8px; }
+  .semana { border-top: 1px solid var(--linha); margin-top: 4px; }
+  .linha-dia { display: grid; grid-template-columns: 130px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--linha); align-items: start; }
+  .linha-dia .chave { margin: 6px 0 0; }
+  .faixas { display: flex; flex-direction: column; gap: 8px; }
+  .faixa { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .faixa input { width: 118px; margin: 0; display: inline-block; }
+  .faixa span { color: var(--cinza); }
+  .fechado { color: var(--cinza-claro); padding-top: 8px; font-size: 14px; }
+  @media (max-width: 520px) { .linha-dia { grid-template-columns: 1fr; } }
+
+  /* Campos */
+  .campo-ed { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
+  .ordem { display: flex; flex-direction: column; gap: 4px; }
+  .ordem button { width: 32px; height: 32px; border-radius: 9px; border: 1.5px solid var(--linha); background: #fff; cursor: pointer; color: var(--vinho); font-weight: 700; }
+  .ordem button:disabled { opacity: .3; cursor: default; }
+  .campo-ed.inativo .corpo { opacity: .55; }
+  .tags { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+
+  /* Bloqueios */
+  .blq { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--linha); }
+  .blq:last-child { border-bottom: 0; }
+  .blq b { display: block; }
+  .blq span { color: var(--cinza); font-size: 13.5px; }
+
+  /* Salvar e avisos */
+  .salvar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--tinta); color: #fff; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: center; gap: 14px; z-index: 10; transform: translateY(110%); visibility: hidden; transition: transform .25s, visibility .25s; flex-wrap: wrap; }
+  .salvar.on { transform: none; visibility: visible; }
+  .salvar p { margin: 0; font-weight: 500; }
+  .salvar .btn { background: #fff; color: var(--vinho); }
+  .salvar .txtbtn { color: #E8D3D7; }
+  .aviso { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translate(-50%, 160%); visibility: hidden; background: var(--verde); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600; z-index: 11; transition: transform .25s, visibility .25s; max-width: calc(100% - 32px); }
+  .aviso.on { transform: translate(-50%, 0); visibility: visible; }
+  .aviso.ruim { background: var(--erro); }
+  .erro-l { color: var(--erro); font-weight: 600; font-size: 14px; min-height: 20px; margin: 8px 0 0; }
+  .link-agenda { display: flex; gap: 8px; align-items: center; }
+  .link-agenda input { margin: 0; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<section class="login" id="telaLogin">
+  <form id="formLogin">
+    <img src="logo-simbolo.png" alt="">
+    <h1>Agenda da Dra. Karina</h1>
+    <p>Entre com a sua senha para ver as consultas.</p>
+    <input type="password" id="senha" autocomplete="current-password" placeholder="Senha" aria-label="Senha" required>
+    <label class="chave" style="margin-top:14px"><input type="checkbox" id="lembrar" checked> Manter conectada neste aparelho</label>
+    <p class="erro-l" id="erroLogin" role="alert" style="margin-top:0"></p>
+    <button class="btn cheio" type="submit" id="entrar">Entrar</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="barra">
+    <div class="in">
+      <div class="topo">
+        <img src="logo-simbolo.png" alt="">
+        <h1>Agenda da Dra. Karina</h1>
+        <button class="sair" id="sair" type="button">Sair</button>
+      </div>
+      <nav class="abas" role="tablist" id="abas">
+        <button role="tab" data-aba="agendamentos" aria-selected="true">Consultas</button>
+        <button role="tab" data-aba="clinicas" aria-selected="false">Clínicas e horários</button>
+        <button role="tab" data-aba="formulario" aria-selected="false">Formulário</button>
+        <button role="tab" data-aba="bloqueios" aria-selected="false">Bloqueios</button>
+        <button role="tab" data-aba="ajustes" aria-selected="false">Ajustes</button>
+      </nav>
+    </div>
+  </header>
+  <main id="conteudo"></main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitulo"><div class="ficha-in" id="dlgCorpo"></div></dialog>
+
+<div class="salvar" id="barraSalvar" role="region" aria-label="Alterações não salvas">
+  <p>Você tem alterações não salvas.</p>
+  <button class="txtbtn" type="button" id="descartar">Descartar</button>
+  <button class="btn" type="button" id="salvarBtn">Salvar alterações</button>
+</div>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var API = (window.AGENDA_CONFIG || {}).API_URL || '';
+  var DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  var DIAS_m = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  var MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  var MESES_m = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  var TIPOS = [['texto','Texto curto'],['textoLongo','Texto longo'],['cpf','CPF'],['telefone','Telefone / WhatsApp'],['email','E-mail'],['numero','Número'],['selecao','Lista de opções']];
+  var CORES = [['11','Vermelho tomate','#D50000'],['4','Rosa flamingo','#E67C73'],['6','Laranja tangerina','#F4511E'],['5','Amarelo banana','#F6BF26'],['2','Verde sálvia','#33B679'],['10','Verde manjericão','#0B8043'],['7','Azul pavão','#039BE5'],['9','Azul mirtilo','#3F51B5'],['1','Lavanda','#7986CB'],['3','Uva','#8E24AA'],['8','Grafite','#616161']];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var token = null, dados = null, cfg = null, cfgOriginal = '', aba = 'agendamentos';
+  var modo = 'agenda', filtro = 'proximos', filtroCli = '', ref = null, visto = '', promptInstalar = null, fichaAberta = null;
+
+  /* ---------- Utilitários ---------- */
+  function guardar(k, v, longo) {
+    try {
+      localStorage.removeItem(k); sessionStorage.removeItem(k);
+      if (v != null) (longo ? localStorage : sessionStorage).setItem(k, v);
+    } catch (e) { }
+  }
+  function lerGuardado(k) { try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch (e) { return null; } }
+  function pref(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function copia(o) { return JSON.parse(JSON.stringify(o)); }
+  function aviso(m, ruim) { var a = $('aviso'); a.textContent = m; a.className = 'aviso on' + (ruim ? ' ruim' : ''); clearTimeout(aviso.t); aviso.t = setTimeout(function () { a.className = 'aviso'; }, 3600); }
+  function semana(ds) { return new Date(ds + 'T12:00:00Z').getUTCDay(); }
+  function addDias(ds, n) { var d = new Date(ds + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function dataLonga(ds) { var p = ds.split('-'); return DIAS[semana(ds)] + ', ' + (+p[2]) + ' de ' + MESES[+p[1] - 1]; }
+  function dataCurta(ds) { var p = ds.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function minutos(h) { var p = String(h).split(':'); return (+p[0]) * 60 + (+p[1]); }
+  function agoraFortaleza() {
+    var p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return { data: p.year + '-' + p.month + '-' + p.day, min: (+p.hour) * 60 + (+p.minute) };
+  }
+  function hexCor(id) { var c = CORES.filter(function (x) { return x[0] === String(id); })[0]; return c ? c[2] : '#8A3A3A'; }
+  function corDe(nomeClinica) { var c = cfg.clinicas.filter(function (x) { return x.nome === nomeClinica; })[0]; return c ? hexCor(c.corAgenda) : '#8A3A3A'; }
+  function tinta(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+  function estiloCor(nome) { var h = corDe(nome); return '--cor:' + h + ';--fundo:' + tinta(h, .13) + ';--cor-texto:' + h; }
+
+  function api(corpo) {
+    if (!API) return Promise.reject(new Error('Falta colocar o link do Apps Script no arquivo config.js.'));
+    if (token) corpo.token = token;
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corpo) })
+      .then(function (r) { if (!r.ok) throw new Error('Sem conexão com a agenda.'); return r.json(); })
+      .then(function (r) { if (!r.ok && r.codigo === 'SESSAO') { sair(true); throw new Error(r.erro); } return r; });
+  }
+
+  /* ---------- Login ---------- */
+  $('formLogin').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = $('entrar'); b.disabled = true; b.textContent = 'Entrando…'; $('erroLogin').textContent = '';
+    var lembrar = $('lembrar').checked;
+    api({ acao: 'login', senha: $('senha').value, lembrar: lembrar }).then(function (r) {
+      if (!r.ok) throw new Error(r.erro);
+      token = r.token; guardar('agendaToken', token, lembrar); $('senha').value = '';
+      return carregar();
+    }).catch(function (err) { $('erroLogin').textContent = err.message === 'Failed to fetch' ? 'Sem conexão com a agenda.' : err.message; })
+      .then(function () { b.disabled = false; b.textContent = 'Entrar'; });
+  });
+  function sair(expirou) {
+    if (token && !expirou) api({ acao: 'sair' }).catch(function () { });
+    token = null; guardar('agendaToken', null); $('app').hidden = true; $('telaLogin').hidden = false; $('barraSalvar').classList.remove('on');
+    if (expirou) $('erroLogin').textContent = 'Sua sessão terminou. Entre novamente.';
+  }
+  $('sair').addEventListener('click', function () {
+    if (sujo() && !confirm('Sair sem salvar as alterações?')) return;
+    sair();
+  });
+
+  function maiorCriado(lista) { return lista.reduce(function (m, a) { return a.criadoEm > m ? a.criadoEm : m; }, ''); }
+  function carregar() {
+    return api({ acao: 'adminDados' }).then(function (r) {
+      if (!r.ok) throw new Error(r.erro);
+      dados = r; cfg = copia(r.config); cfgOriginal = JSON.stringify(r.config);
+      if (!ref) ref = r.hoje;
+      var max = maiorCriado(r.agendamentos);
+      visto = pref('agendaVisto') || max;
+      pref('agendaVisto', max);
+      $('telaLogin').hidden = true; $('app').hidden = false;
+      desenhar(); atualizarBarra();
+    });
+  }
+  function atualizarConsultas(silencioso) {
+    return api({ acao: 'adminDados' }).then(function (r) {
+      if (!r.ok) return;
+      var antes = {}; dados.agendamentos.forEach(function (a) { antes[a.codigo] = 1; });
+      var novas = r.agendamentos.filter(function (a) { return !antes[a.codigo] && a.status !== 'Cancelado'; });
+      dados.agendamentos = r.agendamentos; dados.hoje = r.hoje; dados.planilhaUrl = r.planilhaUrl;
+      pref('agendaVisto', maiorCriado(r.agendamentos));
+      if (aba === 'agendamentos' && !fichaAberta) desenhar();
+      if (novas.length) {
+        var a = novas[0];
+        aviso(novas.length > 1 ? novas.length + ' novas consultas agendadas.' : 'Nova consulta: ' + (valor(a, 'animal') || 'paciente') + ', ' + DIAS_m[semana(a.data)] + ' ' + a.data.slice(8) + '/' + a.data.slice(5, 7) + ' às ' + a.hora + '.');
+      } else if (!silencioso) aviso('Agenda atualizada.');
+    });
+  }
+  setInterval(function () { if (dados && token && document.visibilityState === 'visible') atualizarConsultas(true).catch(function () { }); }, 90000);
+  document.addEventListener('visibilitychange', function () { if (dados && token && document.visibilityState === 'visible') atualizarConsultas(true).catch(function () { }); });
+
+  /* ---------- Abas ---------- */
+  $('abas').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-aba]'); if (!b) return;
+    aba = b.getAttribute('data-aba');
+    [].forEach.call($('abas').children, function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    desenhar(); window.scrollTo(0, 0);
+  });
+  function desenhar() {
+    var f = { agendamentos: telaConsultas, clinicas: telaClinicas, formulario: telaFormulario, bloqueios: telaBloqueios, ajustes: telaAjustes }[aba];
+    $('conteudo').innerHTML = f();
+  }
+  var larguraAnterior = window.innerWidth;
+  window.addEventListener('resize', function () {
+    clearTimeout(desenhar.t);
+    desenhar.t = setTimeout(function () { if ((larguraAnterior < 760) !== (window.innerWidth < 760) && aba === 'agendamentos' && dados) desenhar(); larguraAnterior = window.innerWidth; }, 150);
+  });
+
+  /* ---------- Alterações ---------- */
+  function sujo() { return cfg && JSON.stringify(cfg) !== cfgOriginal; }
+  function atualizarBarra() { $('barraSalvar').classList.toggle('on', !!sujo()); }
+  $('descartar').addEventListener('click', function () { cfg = JSON.parse(cfgOriginal); desenhar(); atualizarBarra(); });
+  $('salvarBtn').addEventListener('click', function () {
+    var b = $('salvarBtn'); b.disabled = true; b.textContent = 'Salvando…';
+    api({ acao: 'adminSalvar', config: cfg }).then(function (r) {
+      if (!r.ok) throw new Error(r.erro);
+      cfg = copia(r.config); cfgOriginal = JSON.stringify(r.config); dados.config = r.config;
+      desenhar(); atualizarBarra(); aviso('Alterações salvas. A página de agendamento já mostra a nova versão.');
+    }).catch(function (e) { aviso(e.message, true); })
+      .then(function () { b.disabled = false; b.textContent = 'Salvar alterações'; });
+  });
+  window.addEventListener('beforeunload', function (e) { if (sujo()) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- Dados das consultas ---------- */
+  function nomeCampo(id) { var f = cfg.campos.filter(function (c) { return c.id === id; })[0]; return f ? f.rotulo : null; }
+  function valor(a, id) { var r = nomeCampo(id); return r ? (a.dados[r] || a.dados[r + ' '] || '') : ''; }
+  function telefoneTutor(a) {
+    var f = cfg.campos.filter(function (c) { return c.tipo === 'telefone'; })[0];
+    var d = f ? String(a.dados[f.rotulo] || '').replace(/\D/g, '') : '';
+    if (!d) return '';
+    return d.length <= 11 ? '55' + d : d;
+  }
+  function nomePaciente(a) { var an = valor(a, 'animal'), es = valor(a, 'especie'); return (an || 'Paciente') + (es ? ' (' + es + ')' : ''); }
+  function ehNova(a) { return visto && a.criadoEm > visto && a.status !== 'Cancelado'; }
+  function porCodigo(c) { return dados.agendamentos.filter(function (a) { return a.codigo === c; })[0]; }
+
+  /* ---------- Consultas: agenda e lista ---------- */
+  function bannerInstalar() {
+    var instalado = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (instalado || pref('bannerInstalar') === 'fechado' || (!promptInstalar && !ios)) return '';
+    return '<div class="instalar"><img src="icone-192.png" alt=""><p>' +
+      (promptInstalar ? 'Instale a agenda no celular para abrir como um aplicativo, direto da tela inicial.' : 'Para ter a agenda como aplicativo: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.') +
+      '</p><div class="acts">' + (promptInstalar ? '<button class="btn mini" type="button" id="instalarApp">Instalar</button>' : '') +
+      '<button class="txtbtn" type="button" id="fecharBanner">Agora não</button></div></div>';
+  }
+  function telaConsultas() {
+    var h = bannerInstalar();
+    h += '<div class="cal-barra"><div class="seg" role="group" aria-label="Modo de visualização">' +
+      '<button type="button" data-modo="agenda" aria-pressed="' + (modo === 'agenda') + '">Agenda</button>' +
+      '<button type="button" data-modo="lista" aria-pressed="' + (modo === 'lista') + '">Lista</button></div>' +
+      (modo === 'agenda' ? agendaBarra() : '<span style="flex:1"></span>') +
+      '<button class="btn sec mini" type="button" id="atualizar">Atualizar</button></div>';
+    return h + (modo === 'agenda' ? agendaCorpo() : listaCorpo());
+  }
+
+  function movel() { return window.innerWidth < 760; }
+  function inicioSemana(ds) { return addDias(ds, -semana(ds)); }
+  function agendaBarra() {
+    var t;
+    if (movel()) t = dataLonga(ref);
+    else {
+      var i = inicioSemana(ref), f = addDias(i, 6), pi = i.split('-'), pf = f.split('-');
+      t = (+pi[2]) + (pi[1] !== pf[1] ? ' de ' + MESES_m[+pi[1] - 1] : '') + ' a ' + (+pf[2]) + ' de ' + MESES[+pf[1] - 1] + (pf[0] !== dados.hoje.slice(0, 4) ? ' de ' + pf[0] : '');
+    }
+    return '<span class="cal-titulo" aria-live="polite">' + t + '</span>' +
+      '<button class="redondo" type="button" id="calAnt" aria-label="Semana anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<button class="btn sec mini" type="button" id="calHoje">Hoje</button>' +
+      '<button class="redondo" type="button" id="calProx" aria-label="Próxima semana"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>';
+  }
+  function faixasDoDia(ds) {
+    var w = String(semana(ds)), lista = [];
+    cfg.clinicas.forEach(function (c) { if (c.ativa) (c.horarios[w] || []).forEach(function (f) { lista.push([minutos(f[0]), minutos(f[1])]); }); });
+    lista.sort(function (a, b) { return a[0] - b[0]; });
+    var unidas = [];
+    lista.forEach(function (f) { var u = unidas[unidas.length - 1]; if (u && f[0] <= u[1]) u[1] = Math.max(u[1], f[1]); else unidas.push(f.slice()); });
+    return unidas;
+  }
+  function bloqueiosDoDia(ds) { return cfg.bloqueios.filter(function (b) { return ds >= b.dataInicio && ds <= (b.dataFim || b.dataInicio); }); }
+  function consultasDoDia(ds) { return dados.agendamentos.filter(function (a) { return a.data === ds && a.status !== 'Cancelado'; }); }
+  function fimMin(a) { return a.fim ? minutos(a.fim) : minutos(a.hora) + (cfg.agenda.duracaoMin || 60); }
+
+  function agendaCorpo() {
+    var dias = [], semIni = inicioSemana(ref);
+    if (movel()) dias = [ref]; else for (var i = 0; i < 7; i++) dias.push(addDias(semIni, i));
+    // Grade de horas: do primeiro ao último horário de atendimento da semana (e de qualquer consulta fora disso)
+    var ini = 24 * 60, fim = 0;
+    for (var d = 0; d < 7; d++) faixasDoDia(addDias(semIni, d)).forEach(function (f) { ini = Math.min(ini, f[0]); fim = Math.max(fim, f[1]); });
+    dias.forEach(function (ds) { consultasDoDia(ds).forEach(function (a) { ini = Math.min(ini, minutos(a.hora)); fim = Math.max(fim, fimMin(a)); }); });
+    if (ini >= fim) { ini = 8 * 60; fim = 18 * 60; }
+    var hIni = Math.floor(ini / 60), hFim = Math.ceil(fim / 60);
+    if (hFim - hIni < 6) hFim = Math.min(24, hIni + 6);
+    var H = 64, altura = (hFim - hIni) * H, agora = agoraFortaleza();
+    function px(m) { return (m - hIni * 60) / 60 * H; }
+
+    var h = '<div class="legenda-cli">' + cfg.clinicas.filter(function (c) { return c.ativa; }).map(function (c) { return '<span><i style="background:' + hexCor(c.corAgenda) + '"></i>' + esc(c.nome) + '</span>'; }).join('') +
+      '<span><i style="background:repeating-linear-gradient(135deg,#DCD0D3 0 3px,#F8F4F5 3px 6px)"></i>Bloqueado</span></div>';
+    if (movel()) {
+      h += '<div class="faixa-dias" role="group" aria-label="Dias da semana">';
+      for (var k = 0; k < 7; k++) {
+        var ds = addDias(semIni, k), cs = consultasDoDia(ds);
+        h += '<button type="button" data-dia="' + ds + '" aria-pressed="' + (ds === ref) + '" class="' + (ds === dados.hoje ? 'hoje' : '') + '" aria-label="' + dataLonga(ds) + ', ' + cs.length + (cs.length === 1 ? ' consulta' : ' consultas') + '">' +
+          DIAS_m[k] + '<b>' + (+ds.slice(8)) + '</b><span class="pts">' + cs.slice(0, 4).map(function (a) { return '<i style="--cor:' + corDe(a.clinica) + '"></i>'; }).join('') + '</span></button>';
+      }
+      h += '</div>';
+    }
+    h += '<div class="cal" style="--cols:' + dias.length + ';--hora:' + H + 'px">';
+    if (!movel()) {
+      h += '<div class="cal-cab"><div></div>' + dias.map(function (ds) {
+        var w = semana(ds);
+        return '<div class="' + (ds === dados.hoje ? 'hoje' : '') + (w === 0 || w === 6 ? ' fds' : '') + '">' + DIAS_m[w] + '<b>' + (+ds.slice(8)) + '</b></div>';
+      }).join('') + '</div>';
+    }
+    h += '<div class="cal-corpo"><div class="horas" style="height:' + altura + 'px">';
+    h += '<span style="top:10px">' + String(hIni).padStart(2, '0') + ':00</span>';
+    for (var hr = hIni + 1; hr < hFim; hr++) h += '<span style="top:' + ((hr - hIni) * H) + 'px">' + String(hr).padStart(2, '0') + ':00</span>';
+    h += '</div>';
+    dias.forEach(function (ds) {
+      var col = '<div class="col" style="height:' + altura + 'px" data-col="' + ds + '">';
+      var faixas = faixasDoDia(ds), bloqs = bloqueiosDoDia(ds), cs = consultasDoDia(ds);
+      faixas.forEach(function (f) { col += '<div class="expediente" style="top:' + px(f[0]) + 'px;height:' + (px(f[1]) - px(f[0])) + 'px"></div>'; });
+      bloqs.forEach(function (b) {
+        var a = b.inicio ? px(minutos(b.inicio)) : 0, z = b.inicio ? px(minutos(b.fim)) : altura;
+        var cli = b.clinicaId ? (cfg.clinicas.filter(function (c) { return c.id === b.clinicaId; })[0] || {}).nome : '';
+        col += '<div class="bloq" style="top:' + Math.max(0, a) + 'px;height:' + (Math.min(altura, z) - Math.max(0, a)) + 'px">' + esc(b.motivo || 'Bloqueado') + (cli ? ' (' + esc(cli) + ')' : '') + '</div>';
+      });
+      if (!faixas.length && !cs.length && !bloqs.length) col += '<div class="folga">Sem atendimento</div>';
+      cs.forEach(function (a) {
+        var top = px(minutos(a.hora)), alt = Math.max(28, px(fimMin(a)) - top - 3);
+        col += '<button type="button" class="ev" data-ficha="' + esc(a.codigo) + '" style="top:' + (top + 1) + 'px;height:' + alt + 'px;' + estiloCor(a.clinica) + '">' +
+          '<span class="t">' + esc(a.hora) + '</span>' + (ehNova(a) ? '<span class="selo nova">Nova</span>' : '') +
+          '<b>' + esc(nomePaciente(a)) + '</b><span class="c">' + esc(a.clinica) + '</span></button>';
+      });
+      if (ds === agora.data && agora.min >= hIni * 60 && agora.min <= hFim * 60) col += '<div class="agora" style="top:' + px(agora.min) + 'px"></div>';
+      h += col + '</div>';
+    });
+    h += '</div></div>';
+    var total = dias.reduce(function (n, ds) { return n + consultasDoDia(ds).length; }, 0);
+    h += '<p class="intro" style="margin-top:12px">' + (total ? total + (total === 1 ? ' consulta ' : ' consultas ') + (movel() ? 'neste dia.' : 'nesta semana.') : (movel() ? 'Nenhuma consulta neste dia.' : 'Nenhuma consulta nesta semana.')) + '</p>';
+    return h;
+  }
+
+  function listaCorpo() {
+    var hoje = dados.hoje;
+    var lista = dados.agendamentos.filter(function (a) {
+      if (filtroCli && a.clinica !== filtroCli) return false;
+      return filtro === 'proximos' ? a.data >= hoje : a.data < hoje;
+    });
+    if (filtro === 'anteriores') lista = lista.slice().reverse();
+    var nomesCli = {}; dados.agendamentos.forEach(function (a) { nomesCli[a.clinica] = 1; }); cfg.clinicas.forEach(function (c) { nomesCli[c.nome] = 1; });
+    var ativos = lista.filter(function (a) { return a.status !== 'Cancelado'; }).length;
+    var h = '<div class="filtros"><div class="seg" role="group" aria-label="Período">' +
+      '<button type="button" data-filtro="proximos" aria-pressed="' + (filtro === 'proximos') + '">Próximas</button>' +
+      '<button type="button" data-filtro="anteriores" aria-pressed="' + (filtro === 'anteriores') + '">Anteriores</button></div>' +
+      '<select id="filtroCli" aria-label="Clínica"><option value="">Todas as clínicas</option>' + Object.keys(nomesCli).map(function (n) { return '<option' + (filtroCli === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>' +
+      '<a class="btn sec mini" target="_blank" rel="noopener" href="' + esc(dados.planilhaUrl) + '" style="margin-left:auto">Abrir planilha</a></div>';
+    if (!lista.length) {
+      return h + '<div class="vazio">' + (filtro === 'proximos' ? 'Nenhuma consulta marcada por enquanto. Quando alguém agendar pelo link, ela aparece aqui.' : 'Nenhuma consulta nos últimos 90 dias.') + '</div>';
+    }
+    h += '<p class="intro" style="margin-top:0">' + ativos + (ativos === 1 ? ' consulta' : ' consultas') + (filtro === 'proximos' ? (ativos === 1 ? ' marcada.' : ' marcadas.') : ' nos últimos 90 dias.') + '</p>';
+    var diaAtual = '';
+    lista.forEach(function (a) {
+      if (a.data !== diaAtual) { diaAtual = a.data; h += '<h3 class="dia-t">' + (a.data === hoje ? 'Hoje, ' : '') + dataLonga(a.data) + '</h3>'; }
+      var tutor = valor(a, 'tutor'), cancel = a.status === 'Cancelado';
+      h += '<button type="button" class="ag' + (cancel ? ' cancelado' : '') + '" data-ficha="' + esc(a.codigo) + '" style="--cor:' + corDe(a.clinica) + '">' +
+        '<span class="h">' + esc(a.hora) + '<small>até ' + esc(a.fim) + '</small></span>' +
+        '<span class="q"><b>' + esc(nomePaciente(a)) + '</b>' + (cancel ? '<span class="selo">Cancelada</span>' : '') + (ehNova(a) ? '<span class="selo nova">Nova</span>' : '') +
+        '<span class="m" style="display:block">' + esc(a.clinica) + (tutor ? ', tutor ' + esc(tutor) : '') + '</span></span><span class="seta" aria-hidden="true">›</span></button>';
+    });
+    return h;
+  }
+
+  /* ---------- Ficha da consulta ---------- */
+  function abrirFicha(cod, confirmar) {
+    var a = porCodigo(cod); if (!a) return;
+    fichaAberta = cod;
+    var tel = telefoneTutor(a), cancel = a.status === 'Cancelado', animal = valor(a, 'animal');
+    var msg = 'Olá! Aqui é a ' + cfg.profissional.nome + '. Confirmo a consulta ' + (animal ? 'de ' + animal + ' ' : '') + 'em ' + dataCurta(a.data).slice(0, 5) + ', às ' + a.hora + ', na ' + a.clinica + '.';
+    var criado = a.criadoEm.split(' ');
+    var h = '<div class="ficha-topo" style="--cor:' + corDe(a.clinica) + '"><span class="tarja"></span><div><h2 id="dlgTitulo">' + esc(nomePaciente(a)) + (cancel ? '<span class="selo">Cancelada</span>' : '') + '</h2>' +
+      '<p>' + esc(dataLonga(a.data)) + ', ' + esc(a.hora) + ' às ' + esc(a.fim) + '<br>' + esc(a.clinica) + '</p></div>' +
+      '<button type="button" class="fechar" data-fechar="1" aria-label="Fechar">×</button></div>' +
+      '<dl>' + Object.keys(a.dados).filter(function (k) { return a.dados[k]; }).map(function (k) { return '<dt>' + esc(k.trim()) + '</dt><dd>' + esc(a.dados[k]) + '</dd>'; }).join('') +
+      '<dt>Código</dt><dd>' + esc(a.codigo) + '</dd><dt>Agendada em</dt><dd>' + esc((criado[0] || '').split('-').reverse().join('/') + ' ' + (criado[1] || '')) + '</dd></dl>' +
+      '<div class="ficha-acts">' +
+      (tel && !cancel ? '<a class="btn zap" target="_blank" rel="noopener" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(msg) + '">Falar com o tutor no WhatsApp</a>' : '') +
+      (!cancel && a.data >= dados.hoje ? (confirmar
+        ? '<div class="confirma">Cancelar esta consulta? O horário volta a ficar livre para agendamento.<div><button class="btn perigo mini" type="button" data-sim="' + esc(a.codigo) + '">Sim, cancelar</button><button class="txtbtn" type="button" data-nao="' + esc(a.codigo) + '">Voltar</button></div></div>'
+        : '<button class="btn perigo" type="button" data-cancelar="' + esc(a.codigo) + '">Cancelar consulta</button>') : '') +
+      '</div>';
+    $('dlgCorpo').innerHTML = h;
+    if (!$('dlg').open) $('dlg').showModal();
+  }
+  $('dlg').addEventListener('close', function () { fichaAberta = null; });
+  $('dlg').addEventListener('click', function (e) {
+    if (e.target === $('dlg')) { $('dlg').close(); return; }
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-fechar')) { $('dlg').close(); return; }
+    if (t.hasAttribute('data-cancelar')) { abrirFicha(t.getAttribute('data-cancelar'), true); return; }
+    if (t.hasAttribute('data-nao')) { abrirFicha(t.getAttribute('data-nao')); return; }
+    if (t.hasAttribute('data-sim')) {
+      var cod = t.getAttribute('data-sim'); t.disabled = true; t.textContent = 'Cancelando…';
+      api({ acao: 'adminCancelar', codigo: cod }).then(function (r) {
+        if (!r.ok) throw new Error(r.erro);
+        porCodigo(cod).status = 'Cancelado';
+        $('dlg').close(); desenhar(); aviso('Consulta cancelada. O horário está livre de novo.');
+      }).catch(function (er) { aviso(er.message, true); abrirFicha(cod, true); });
+    }
+  });
+
+  /* ---------- Clínicas e horários ---------- */
+  function telaClinicas() {
+    var h = '<p class="intro">Defina em quais dias e horários você atende em cada clínica. Um horário marcado numa clínica some automaticamente das outras, então pode repetir o mesmo horário em clínicas diferentes sem medo de choque.</p>';
+    cfg.clinicas.forEach(function (c, i) {
+      h += '<section class="bloco"><div class="cli-cab"><h3><span class="amostra" style="background:' + hexCor(c.corAgenda) + '"></span>' + esc(c.nome || 'Nova clínica') + '</h3>' +
+        '<label class="chave" style="margin:0"><input type="checkbox" data-k="clinicas.' + i + '.ativa"' + (c.ativa ? ' checked' : '') + '> Aparece no agendamento</label></div>' +
+        '<div class="g2"><label class="c">Nome<input type="text" data-k="clinicas.' + i + '.nome" value="' + esc(c.nome) + '"></label>' +
+        '<label class="c">Cor da clínica<span class="d">Usada na sua agenda</span><select data-k="clinicas.' + i + '.corAgenda">' + CORES.map(function (x) { return '<option value="' + x[0] + '"' + (String(c.corAgenda) === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label></div>' +
+        '<label class="c">Endereço<input type="text" data-k="clinicas.' + i + '.endereco" value="' + esc(c.endereco) + '"></label>' +
+        '<div class="semana">';
+      for (var d = 1; d <= 7; d++) {
+        var dia = d % 7, fx = c.horarios[String(dia)] || [];
+        h += '<div class="linha-dia"><label class="chave"><input type="checkbox" data-dia="' + i + '.' + dia + '"' + (fx.length ? ' checked' : '') + '> ' + DIAS[dia] + '</label><div class="faixas">';
+        if (!fx.length) h += '<span class="fechado">Sem atendimento</span>';
+        fx.forEach(function (f, j) {
+          h += '<div class="faixa"><input type="time" step="900" aria-label="' + DIAS[dia] + ', início" data-fx="' + i + '.' + dia + '.' + j + '.0" value="' + f[0] + '"><span>às</span>' +
+            '<input type="time" step="900" aria-label="' + DIAS[dia] + ', fim" data-fx="' + i + '.' + dia + '.' + j + '.1" value="' + f[1] + '">' +
+            (fx.length > 1 ? '<button type="button" class="txtbtn perigo" data-rmfx="' + i + '.' + dia + '.' + j + '">Remover</button>' : '') +
+            (j === fx.length - 1 ? '<button type="button" class="txtbtn" data-addfx="' + i + '.' + dia + '">+ Outro horário</button>' : '') + '</div>';
+        });
+        h += '</div></div>';
+      }
+      h += '</div><div style="margin-top:14px;text-align:right"><button type="button" class="btn perigo mini" data-rmcli="' + i + '">Remover clínica</button></div></section>';
+    });
+    h += '<button type="button" class="btn sec" id="addCli">+ Adicionar clínica</button>';
+    return h;
+  }
+
+  /* ---------- Formulário ---------- */
+  function telaFormulario() {
+    var h = '<p class="intro">Estas são as perguntas que o tutor responde antes da consulta. Mude o texto, a ordem, o que é obrigatório, ou desative o que não usar. Desativar esconde o campo sem perder o que já foi preenchido em consultas antigas.</p>';
+    cfg.campos.forEach(function (f, i) {
+      h += '<section class="bloco campo-ed' + (f.ativo ? '' : ' inativo') + '"><div class="ordem">' +
+        '<button type="button" data-sobe="' + i + '" aria-label="Subir"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button type="button" data-desce="' + i + '" aria-label="Descer"' + (i === cfg.campos.length - 1 ? ' disabled' : '') + '>↓</button></div><div class="corpo">' +
+        '<div class="g2"><label class="c">Pergunta<input type="text" data-k="campos.' + i + '.rotulo" value="' + esc(f.rotulo) + '"></label>' +
+        '<label class="c">Tipo de resposta<select data-k="campos.' + i + '.tipo">' + TIPOS.map(function (t) { return '<option value="' + t[0] + '"' + (f.tipo === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label></div>' +
+        (f.tipo === 'selecao' ? '<label class="c">Opções<span class="d">Uma por linha</span><textarea data-opcoes="' + i + '">' + esc(f.opcoes.join('\n')) + '</textarea></label>' : '') +
+        '<label class="c">Texto de ajuda<span class="d">Aparece embaixo do campo. Pode deixar vazio.</span><input type="text" data-k="campos.' + i + '.ajuda" value="' + esc(f.ajuda) + '"></label>' +
+        '<div class="tags"><label class="chave"><input type="checkbox" data-k="campos.' + i + '.obrigatorio"' + (f.obrigatorio ? ' checked' : '') + '> Obrigatório</label>' +
+        '<label class="chave"><input type="checkbox" data-k="campos.' + i + '.ativo"' + (f.ativo ? ' checked' : '') + '> Aparece no formulário</label>' +
+        '<button type="button" class="txtbtn perigo" data-rmcampo="' + i + '" style="margin-left:auto">Excluir pergunta</button></div></div></section>';
+    });
+    h += '<button type="button" class="btn sec" id="addCampo">+ Adicionar pergunta</button>';
+    return h;
+  }
+
+  /* ---------- Bloqueios ---------- */
+  function telaBloqueios() {
+    var hoje = dados.hoje;
+    var h = '<p class="intro">Use para férias, congressos ou qualquer período em que não vai atender. Os horários bloqueados somem da página de agendamento e aparecem listrados na sua agenda.</p>' +
+      '<section class="bloco"><h3 style="margin-bottom:14px">Novo bloqueio</h3><div class="g2">' +
+      '<label class="c">De<input type="date" id="bDe" min="' + hoje + '"></label>' +
+      '<label class="c">Até<span class="d">Deixe vazio para um dia só</span><input type="date" id="bAte" min="' + hoje + '"></label></div>' +
+      '<label class="chave"><input type="checkbox" id="bInteiro" checked> Dia inteiro</label>' +
+      '<div class="g2" id="bHoras" hidden><label class="c">Das<input type="time" id="bIni" step="900" value="08:00"></label><label class="c">Às<input type="time" id="bFim" step="900" value="12:00"></label></div>' +
+      '<div class="g2"><label class="c">Clínica<select id="bCli"><option value="">Todas as clínicas</option>' + cfg.clinicas.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.nome) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="c">Motivo<span class="d">Só você vê</span><input type="text" id="bMot" placeholder="Ex.: congresso"></label></div>' +
+      '<p class="erro-l" id="bErro"></p><button type="button" class="btn" id="addBloq">Adicionar bloqueio</button></section>';
+    var lista = cfg.bloqueios.filter(function (b) { return (b.dataFim || b.dataInicio) >= hoje; }).sort(function (a, b) { return a.dataInicio.localeCompare(b.dataInicio); });
+    h += '<section class="bloco"><h3 style="margin-bottom:6px">Bloqueios ativos</h3>';
+    if (!lista.length) h += '<p style="color:var(--cinza);margin:8px 0 0">Nenhum bloqueio. Todos os horários configurados estão abertos.</p>';
+    lista.forEach(function (b) {
+      var cli = b.clinicaId ? (cfg.clinicas.filter(function (c) { return c.id === b.clinicaId; })[0] || {}).nome : 'Todas as clínicas';
+      var quando = dataCurta(b.dataInicio) + (b.dataFim && b.dataFim !== b.dataInicio ? ' a ' + dataCurta(b.dataFim) : '');
+      h += '<div class="blq"><div><b>' + quando + (b.inicio ? ', das ' + b.inicio + ' às ' + b.fim : ', dia inteiro') + '</b><span>' + esc(cli) + (b.motivo ? ', ' + esc(b.motivo) : '') + '</span></div>' +
+        '<button type="button" class="txtbtn perigo" data-rmbloq="' + esc(b.id) + '">Remover</button></div>';
+    });
+    return h + '</section>';
+  }
+
+  /* ---------- Ajustes ---------- */
+  function telaAjustes() {
+    var p = cfg.profissional, a = cfg.agenda;
+    var link = location.href.replace(/admin\.html.*$/, '');
+    var instalado = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    function chk(k, txt) { return '<label class="chave"><input type="checkbox" data-k="' + k + '"' + (k.split('.').reduce(function (o, x) { return o[x]; }, cfg) ? ' checked' : '') + '> ' + txt + '</label>'; }
+    return '<section class="bloco"><h3 style="margin-bottom:12px">Link para enviar aos tutores</h3>' +
+      '<div class="link-agenda"><input type="text" readonly id="linkAgenda" value="' + esc(link) + '" aria-label="Link da agenda"><button type="button" class="btn mini" id="copiar">Copiar</button></div></section>' +
+      '<section class="bloco"><h3 style="margin-bottom:8px">Aplicativo no celular</h3>' +
+      (instalado ? '<p style="margin:0;color:var(--cinza)">Você está usando a agenda como aplicativo.</p>'
+        : promptInstalar ? '<p style="margin:0 0 12px;color:var(--cinza)">Instale para abrir a agenda direto da tela inicial, como um app.</p><button class="btn" type="button" id="instalarApp">Instalar aplicativo</button>'
+        : '<p style="margin:0;color:var(--cinza)">No iPhone: abra este painel no Safari, toque em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>.<br>No Android: abra no Chrome, toque nos <b>três pontinhos</b> e em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p>') + '</section>' +
+      '<section class="bloco"><h3 style="margin-bottom:14px">Consultas</h3><div class="g2 g3">' +
+      '<label class="c">Duração<select data-k="agenda.duracaoMin" data-num="1">' + [[30,'30 min'],[40,'40 min'],[45,'45 min'],[50,'50 min'],[60,'1 hora'],[90,'1h30'],[120,'2 horas']].map(function (m) { return '<option value="' + m[0] + '"' + (a.duracaoMin === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label class="c">Antecedência mínima<span class="d">Horas antes da consulta</span><input type="number" min="0" max="168" data-k="agenda.antecedenciaMinHoras" data-num="1" value="' + a.antecedenciaMinHoras + '"></label>' +
+      '<label class="c">Agenda aberta por<span class="d">Dias à frente</span><input type="number" min="1" max="180" data-k="agenda.diasAFrente" data-num="1" value="' + a.diasAFrente + '"></label></div>' +
+      '<label class="c">Recado na confirmação<span class="d">O tutor lê isto logo depois de agendar</span><textarea data-k="agenda.mensagemConfirmacao">' + esc(a.mensagemConfirmacao) + '</textarea></label></section>' +
+      '<section class="bloco"><h3 style="margin-bottom:14px">Avisos</h3>' +
+      chk('agenda.avisarPorEmail', 'Receber e-mail a cada nova consulta') +
+      '<label class="c">E-mail para os avisos<span class="d">Use o e-mail que você mais olha. Vazio = o e-mail da conta da agenda.</span><input type="email" data-k="agenda.emailAviso" value="' + esc(a.emailAviso) + '"></label>' +
+      '<label class="c">Mostrar as consultas no seu Google Agenda pessoal<span class="d">Opcional. Cada nova consulta chega como convite neste e-mail e aparece na sua agenda de sempre.</span><input type="email" data-k="agenda.convidarEmail" value="' + esc(a.convidarEmail) + '" placeholder="seuemail@gmail.com"></label>' +
+      chk('agenda.bloquearComAgenda', 'Compromissos no Google Agenda da conta da agenda bloqueiam horários') + '</section>' +
+      '<section class="bloco"><h3 style="margin-bottom:14px">Seus dados na página</h3><div class="g2">' +
+      '<label class="c">Nome<input type="text" data-k="profissional.nome" value="' + esc(p.nome) + '"></label>' +
+      '<label class="c">WhatsApp<span class="d">Com DDI e DDD, só números</span><input type="tel" data-k="profissional.whatsapp" value="' + esc(p.whatsapp) + '"></label>' +
+      '<label class="c">Especialidade<input type="text" data-k="profissional.titulo" value="' + esc(p.titulo) + '"></label>' +
+      '<label class="c">CRMV<input type="text" data-k="profissional.crmv" value="' + esc(p.crmv) + '"></label></div></section>' +
+      '<section class="bloco"><h3 style="margin-bottom:14px">Trocar senha</h3><div class="g2">' +
+      '<label class="c">Senha atual<input type="password" id="sAtual" autocomplete="current-password"></label>' +
+      '<label class="c">Nova senha<span class="d">Mínimo de 6 caracteres. Outros aparelhos conectados saem da conta.</span><input type="password" id="sNova" autocomplete="new-password"></label></div>' +
+      '<p class="erro-l" id="sErro"></p><button type="button" class="btn sec" id="trocarSenha">Trocar senha</button></section>';
+  }
+
+  /* ---------- Cliques e edição ---------- */
+  function definir(caminho, v) { var p = caminho.split('.'), o = cfg; for (var i = 0; i < p.length - 1; i++) o = o[p[i]]; o[p[p.length - 1]] = v; }
+  $('conteudo').addEventListener('click', function (e) {
+    var t = e.target.closest('button, a'); if (!t) return;
+    var a;
+    if ((a = t.getAttribute('data-ficha'))) { abrirFicha(a); return; }
+    if ((a = t.getAttribute('data-modo'))) { modo = a; desenhar(); return; }
+    if ((a = t.getAttribute('data-filtro'))) { filtro = a; desenhar(); return; }
+    if ((a = t.getAttribute('data-dia')) && t.closest('.faixa-dias')) { ref = a; desenhar(); return; }
+    if (t.id === 'calAnt') { ref = addDias(ref, -7); desenhar(); return; }
+    if (t.id === 'calProx') { ref = addDias(ref, 7); desenhar(); return; }
+    if (t.id === 'calHoje') { ref = dados.hoje; desenhar(); return; }
+    if (t.id === 'atualizar') { t.disabled = true; t.textContent = 'Atualizando…'; atualizarConsultas(false).catch(function (er) { aviso(er.message, true); }).then(function () { desenhar(); }); return; }
+    if (t.id === 'fecharBanner') { pref('bannerInstalar', 'fechado'); desenhar(); return; }
+    if (t.id === 'instalarApp' && promptInstalar) { promptInstalar.prompt(); promptInstalar.userChoice.then(function () { promptInstalar = null; desenhar(); }); return; }
+
+    if ((a = t.getAttribute('data-addfx'))) { var p = a.split('.'); var fx = cfg.clinicas[+p[0]].horarios[p[1]]; var u = fx[fx.length - 1]; fx.push([u[1] < '18:00' ? u[1] : '14:00', '18:00']); }
+    else if ((a = t.getAttribute('data-rmfx'))) { var q = a.split('.'); cfg.clinicas[+q[0]].horarios[q[1]].splice(+q[2], 1); }
+    else if ((a = t.getAttribute('data-rmcli'))) { var c = cfg.clinicas[+a]; if (!confirm('Remover a clínica ' + c.nome + '? As consultas já marcadas continuam na planilha.')) return; cfg.clinicas.splice(+a, 1); }
+    else if (t.id === 'addCli') { cfg.clinicas.push({ id: 'nova' + Date.now().toString(36), nome: 'Nova clínica', endereco: '', ativa: true, corAgenda: '7', horarios: { '1': [['08:00', '12:00']] } }); }
+    else if ((a = t.getAttribute('data-sobe'))) { var i = +a; var x = cfg.campos.splice(i, 1)[0]; cfg.campos.splice(i - 1, 0, x); }
+    else if ((a = t.getAttribute('data-desce'))) { var j = +a; var y = cfg.campos.splice(j, 1)[0]; cfg.campos.splice(j + 1, 0, y); }
+    else if ((a = t.getAttribute('data-rmcampo'))) { var f = cfg.campos[+a]; if (!confirm('Excluir a pergunta "' + f.rotulo + '"? Se quiser só esconder, desmarque "Aparece no formulário".')) return; cfg.campos.splice(+a, 1); }
+    else if (t.id === 'addCampo') { cfg.campos.push({ id: '', rotulo: 'Nova pergunta', tipo: 'texto', obrigatorio: false, ativo: true, opcoes: [], ajuda: '' }); }
+    else if ((a = t.getAttribute('data-rmbloq'))) { cfg.bloqueios = cfg.bloqueios.filter(function (b) { return b.id !== a; }); }
+    else if (t.id === 'addBloq') {
+      var de = $('bDe').value, ate = $('bAte').value, inteiro = $('bInteiro').checked, ini = $('bIni').value, fim = $('bFim').value;
+      if (!de) { $('bErro').textContent = 'Escolha a data de início.'; return; }
+      if (ate && ate < de) { $('bErro').textContent = 'A data final precisa ser depois da inicial.'; return; }
+      if (!inteiro && !(ini && fim && ini < fim)) { $('bErro').textContent = 'Confira os horários do bloqueio.'; return; }
+      cfg.bloqueios.push({ id: Date.now().toString(36), dataInicio: de, dataFim: ate || de, inicio: inteiro ? '' : ini, fim: inteiro ? '' : fim, clinicaId: $('bCli').value, motivo: $('bMot').value.trim() });
+    }
+    else if (t.id === 'copiar') { var inp = $('linkAgenda'); inp.select(); try { navigator.clipboard.writeText(inp.value); } catch (er) { document.execCommand('copy'); } aviso('Link copiado.'); return; }
+    else if (t.id === 'trocarSenha') {
+      $('sErro').textContent = ''; t.disabled = true;
+      api({ acao: 'adminSenha', senhaAtual: $('sAtual').value, novaSenha: $('sNova').value }).then(function (r) {
+        if (!r.ok) throw new Error(r.erro);
+        $('sAtual').value = ''; $('sNova').value = ''; aviso('Senha trocada.');
+      }).catch(function (er) { $('sErro').textContent = er.message; }).then(function () { t.disabled = false; });
+      return;
+    }
+    else return;
+    desenhar(); atualizarBarra();
+  });
+  function edicao(e, mudou) {
+    var t = e.target;
+    if (t.id === 'filtroCli') { if (mudou) { filtroCli = t.value; desenhar(); } return; }
+    if (t.hasAttribute('data-k')) {
+      var k = t.getAttribute('data-k');
+      var v = t.type === 'checkbox' ? t.checked : (t.hasAttribute('data-num') ? parseInt(t.value, 10) || 0 : t.value);
+      definir(k, v);
+      if (mudou && /campos\.\d+\.tipo$/.test(k)) { var i = +k.split('.')[1]; if (v === 'selecao' && !cfg.campos[i].opcoes.length) cfg.campos[i].opcoes = ['Opção 1', 'Opção 2']; }
+      if (mudou && (/\.tipo$|\.ativo$|corAgenda$/.test(k) || /clinicas\.\d+\.nome$/.test(k))) desenhar();
+    } else if (t.hasAttribute('data-opcoes')) {
+      cfg.campos[+t.getAttribute('data-opcoes')].opcoes = t.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    } else if (t.hasAttribute('data-fx')) {
+      var q = t.getAttribute('data-fx').split('.');
+      cfg.clinicas[+q[0]].horarios[q[1]][+q[2]][+q[3]] = t.value;
+    } else if (t.hasAttribute('data-dia') && t.type === 'checkbox' && mudou) {
+      var r = t.getAttribute('data-dia').split('.'), hs = cfg.clinicas[+r[0]].horarios;
+      if (t.checked) hs[r[1]] = [['08:00', '12:00']]; else delete hs[r[1]];
+      desenhar();
+    } else if (t.id === 'bInteiro') {
+      $('bHoras').hidden = t.checked; return;
+    } else return;
+    atualizarBarra();
+  }
+  $('conteudo').addEventListener('change', function (e) { edicao(e, true); });
+  $('conteudo').addEventListener('input', function (e) { if (e.target.type !== 'checkbox') edicao(e, false); });
+
+  /* ---------- App (PWA) ---------- */
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); promptInstalar = e; if (dados && (aba === 'agendamentos' || aba === 'ajustes')) desenhar(); });
+  window.addEventListener('appinstalled', function () { promptInstalar = null; aviso('Aplicativo instalado.'); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
+
+  /* ---------- Início ---------- */
+  token = lerGuardado('agendaToken');
+  if (token) carregar().catch(function () { sair(true); $('erroLogin').textContent = ''; });
+  else $('senha').focus();
+})();
+</script>
+</body>
+</html>
