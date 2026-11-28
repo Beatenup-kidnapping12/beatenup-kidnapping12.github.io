@@ -757,7 +757,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   /* ---------- Ajustes ---------- */
   function telaAjustes() {
     var p = cfg.profissional, a = cfg.agenda;
-    var link = location.href.replace(/admin\.html.*$/, '');
+    var link = cfg.agenda.siteUrl || new URL('./', location.href).href; // endereço da página de agendamento (nunca o do painel)
     var instalado = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
     function chk(k, txt) { return '<label class="chave"><input type="checkbox" data-k="' + k + '"' + (k.split('.').reduce(function (o, x) { return o[x]; }, cfg) ? ' checked' : '') + '> ' + txt + '</label>'; }
     return '<section class="bloco"><h3 style="margin-bottom:12px">Link para enviar aos tutores</h3>' +
