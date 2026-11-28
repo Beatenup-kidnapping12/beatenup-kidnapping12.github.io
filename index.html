@@ -87,7 +87,8 @@
   .clinica.sel { border-color: var(--vinho); background: var(--rosa); }
   .clinica .esc { position: absolute; inset: 0; border: 0; background: none; border-radius: 15px; cursor: pointer; z-index: 1; }
   .clinica .nome { font-family: var(--serif); font-size: 24px; color: var(--vinho); line-height: 1.1; }
-  .clinica .marca { grid-row: 1 / span 4; grid-column: 2; align-self: center; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--rosa); }
+  .clinica .hor, .clinica .mapa { grid-column: 1 / -1; }
+  .clinica .marca { grid-row: 1 / span 2; grid-column: 2; align-self: center; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--rosa); }
   .clinica .marca svg { width: 15px; height: 15px; stroke: var(--vinho); fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   .clinica.sel .marca { background: var(--vinho); }
   .clinica.sel .marca svg { stroke: #fff; }
@@ -217,7 +218,7 @@
   .enviado svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
   .carregando { text-align: center; padding: 40px 0; color: var(--cinza); }
-  .carregando .celula { width: 56px; height: 56px; margin: 0 auto 12px; animation: pulsa 1.4s ease-in-out infinite; }
+  .carregando .celula { display: block; width: 56px; height: 56px; margin: 0 auto 12px; animation: pulsa 1.4s ease-in-out infinite; }
   @keyframes pulsa { 50% { transform: scale(.86); opacity: .6; } }
 
   .rodape { text-align: center; color: var(--cinza-claro); font-size: 13px; margin-top: 26px; line-height: 1.7; }
@@ -238,8 +239,8 @@
 <main class="casca">
   <ol class="passos" id="passos" aria-label="Etapas do agendamento">
     <li><button type="button" data-ir="1">Clínica</button></li>
-    <li><button type="button" data-ir="2">Dia e horário</button></li>
-    <li><button type="button" data-ir="3">Seus dados</button></li>
+    <li><button type="button" data-ir="2">Horário</button></li>
+    <li><button type="button" data-ir="3">Dados</button></li>
     <li><button type="button" data-ir="4">Pronto</button></li>
   </ol>
 
@@ -452,7 +453,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     }
     if (!S.mes) S.mes = (S.data || datas[0]).slice(0, 7);
     var prim = datas[0], primHora = disp[prim][0];
-    var atalho = S.data ? '' : '<button type="button" class="atalho" id="atalho"><i aria-hidden="true"></i><span>Próximo horário livre<b>' + esc(dataLonga(prim)) + ', às ' + primHora + '</b></span></button>';
+    var atalho = S.data ? '' : '<button type="button" class="atalho" id="atalho"><i aria-hidden="true"></i><span>Próximo horário livre<b>' + esc(dataLonga(prim).charAt(0).toUpperCase() + dataLonga(prim).slice(1)) + ', às ' + primHora + '</b></span></button>';
     var lim = mesesPermitidos();
     var p = S.mes.split('-').map(Number);
     var primeiro = new Date(Date.UTC(p[0], p[1] - 1, 1, 12));
