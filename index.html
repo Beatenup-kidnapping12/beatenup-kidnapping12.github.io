@@ -171,6 +171,11 @@
   .chips span { display: inline-block; padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--linha); cursor: pointer; background: #fff; }
   .chips input:checked + span { background: var(--vinho); border-color: var(--vinho); color: #fff; }
   .chips input:focus-visible + span { outline: 3px solid var(--vinho); outline-offset: 2px; }
+  .faixa-retorno { display: flex; align-items: center; gap: 14px; background: var(--vinho); color: #fff; border-radius: 18px; padding: 14px 18px; margin: 0 0 16px; }
+  .faixa-retorno svg { flex: none; width: 40px; height: 40px; }
+  .faixa-retorno p { margin: 0; font-size: 14px; line-height: 1.4; color: #F3DDE1; }
+  .faixa-retorno b { display: block; font-family: var(--serif); font-weight: 400; font-size: 21px; color: #fff; }
+  .ficha.mini { margin: 0 0 22px; }
   .outra-txt { margin-top: 10px; }
   .outra-txt[hidden] { display: none !important; }
   .cancelar-link { display: inline-block; margin-top: 18px; border: 0; background: none; color: var(--cinza); font-size: 13.5px; text-decoration: underline; cursor: pointer; }
@@ -250,6 +255,10 @@
     <li><button type="button" data-ir="4">Pronto</button></li>
   </ol>
 
+  <div class="faixa-retorno" id="faixaRetorno" hidden>
+    <svg viewBox="0 0 96 96" aria-hidden="true"><defs><radialGradient id="gr"><stop offset=".28" stop-color="#FBEFF1"/><stop offset=".64" stop-color="#E7B7BF"/><stop offset="1" stop-color="#F6DDE1"/></radialGradient></defs><circle cx="48" cy="48" r="44" fill="url(#gr)"/><path d="M48 30v18l11 7" fill="none" stroke="#722331" stroke-width="6" stroke-linecap="round"/></svg>
+    <p><b id="frTitulo"></b><span id="frTexto"></span></p>
+  </div>
   <div class="painel" id="painel">
     <div class="carregando" id="carregando">
       <svg class="celula" viewBox="0 0 96 96" aria-hidden="true"><defs><radialGradient id="g0"><stop offset=".28" stop-color="#F6E3E6"/><stop offset=".62" stop-color="#C9707E"/><stop offset="1" stop-color="#E9C2C8"/></radialGradient></defs><circle cx="48" cy="48" r="44" fill="url(#g0)"/></svg>
@@ -525,6 +534,11 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   /* ---------- Etapa 3: dados ---------- */
   function desenharFormulario() {
     var c = clinicaAtual();
+    var ret = !!S.retorno;
+    $('t3').textContent = ret ? 'Confirme o retorno' : 'Dados para a consulta';
+    $('t3').nextElementSibling.textContent = ret ? 'Os dados do tutor e do animal são os mesmos da consulta. É só confirmar.' : 'Leva menos de um minuto. Assim a consulta já começa com tudo em mãos.';
+    $('aceite').closest('label').hidden = ret;
+    $('confirmar').textContent = ret ? 'Confirmar retorno' : 'Confirmar agendamento';
     $('resumo').innerHTML =
       '<svg class="gota" viewBox="0 0 96 96" aria-hidden="true"><defs><radialGradient id="g2"><stop offset=".26" stop-color="#F6E3E6"/><stop offset=".62" stop-color="#B85A69"/><stop offset="1" stop-color="#E0AEB6"/></radialGradient></defs><circle cx="48" cy="48" r="44" fill="url(#g2)"/></svg>' +
       '<p><b>' + esc(c.nome) + '</b><br>' + esc(dataLonga(S.data)) + ', às ' + esc(S.hora) + '</p>' +
@@ -532,6 +546,11 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     $('textoAceite').textContent = 'Concordo que meus dados e os do meu animal sejam usados para este agendamento e para o atendimento com a ' + primeiroNome() + '.';
     $('erroEnvio').hidden = true;
 
+    if (ret) {
+      $('campos').innerHTML = '<dl class="ficha mini">' + [['Paciente', S.retorno.animal + (S.retorno.especie ? ' (' + S.retorno.especie + ')' : '')], ['Tutor', S.retorno.tutor]]
+        .filter(function (l) { return l[1]; }).map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + esc(l[1]) + '</dd></div>'; }).join('') + '</dl>';
+      return;
+    }
     var html = '', fila = [];
     D.campos.forEach(function (f) {
       var curto = f.tipo === 'numero' || (f.tipo === 'selecao' && f.opcoes.length > 4) || f.tipo === 'cpf' || f.tipo === 'telefone';
@@ -638,6 +657,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   $('aceite').addEventListener('change', function () { if (this.checked) $('erroEnvio').hidden = true; });
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (S.retorno) { enviarRetorno(); return; }
     var primeiroErro = null, dados = {};
     D.campos.forEach(function (f) { if (!validar(f, true) && !primeiroErro) primeiroErro = f; dados[f.id] = lerValor(f); });
     if (primeiroErro) {
@@ -659,6 +679,19 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       .catch(function () { mostrarErro('Sem conexão com a agenda. Verifique sua internet e toque em "Confirmar agendamento" de novo.'); })
       .then(function () { btn.disabled = false; btn.textContent = 'Confirmar agendamento'; });
   });
+  function enviarRetorno() {
+    var btn = $('confirmar');
+    btn.disabled = true; btn.innerHTML = '<span class="gira" aria-hidden="true"></span> Confirmando…';
+    api({ acao: 'agendarRetorno', codigo: S.retorno.codigo, k: S.retorno.k, clinicaId: S.clinica, data: S.data, hora: S.hora })
+      .then(function (r) {
+        if (r.ok) { S.resultado = r; S.dados = { animal: S.retorno.animal, especie: S.retorno.especie, tutor: S.retorno.tutor }; mostrarConfirmacao(); return; }
+        if (r.codigo === 'OCUPADO') return iniciarRetorno(S.retorno.codigo, S.retorno.k, function () { S.hora = null; ir(2); avisoCalendario(r.erro); });
+        if (r.codigo === 'JA_AGENDADO' || r.codigo === 'PRAZO') return iniciarRetorno(S.retorno.codigo, S.retorno.k);
+        mostrarErro(r.erro || 'Não foi possível concluir. Tente novamente.');
+      })
+      .catch(function () { mostrarErro('Sem conexão com a agenda. Verifique sua internet e toque em "Confirmar retorno" de novo.'); })
+      .then(function () { btn.disabled = false; btn.textContent = 'Confirmar retorno'; });
+  }
   function mostrarErro(m) { var a = $('erroEnvio'); a.textContent = m; a.hidden = false; a.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   function avisoCalendario(m) {
     var p = document.createElement('p'); p.className = 'alerta'; p.setAttribute('role', 'alert'); p.textContent = m;
@@ -670,7 +703,10 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   function mostrarConfirmacao() {
     var r = S.resultado, d = S.dados, c = clinicaAtual();
     var animal = d.animal ? d.animal + (d.especie ? ' (' + d.especie + ')' : '') : '';
-    $('okSub').textContent = 'Está tudo certo. Guarde o código abaixo caso precise falar sobre esta consulta.';
+    $('t4').textContent = S.retorno ? 'Retorno agendado' : 'Consulta agendada';
+    $('okSub').textContent = 'Está tudo certo. Guarde o código abaixo caso precise falar sobre ' + (S.retorno ? 'este retorno.' : 'esta consulta.');
+    $('outra').closest('.outra').hidden = !!S.retorno;
+    $('faixaRetorno').hidden = true;
     var linhas = [
       ['Clínica', r.clinica.nome],
       ['Dia', dataLonga(r.data)],
@@ -682,7 +718,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     $('okNota').textContent = D.agenda.mensagemConfirmacao || '';
     $('okEmail').innerHTML = r.emailTutor ? '<span class="enviado"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>Confirmação enviada para ' + esc(r.emailTutor) + '</span>' : '';
     var p = r.data.split('-');
-    var msg = 'Olá, ' + primeiroNome() + '! Agendei uma consulta pelo site.\n\n' +
+    var msg = 'Olá, ' + primeiroNome() + '! Agendei ' + (S.retorno ? 'o retorno' : 'uma consulta') + ' pelo site.\n\n' +
       (animal ? 'Paciente: ' + animal + '\n' : '') +
       (d.tutor ? 'Tutor: ' + d.tutor + '\n' : '') +
       'Clínica: ' + r.clinica.nome + '\n' +
@@ -697,6 +733,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       '&details=' + encodeURIComponent('Código ' + r.codigo + '. ' + (D.agenda.mensagemConfirmacao || ''));
     $('okMapa').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.nome + ', ' + c.endereco);
     $('okCancelar').hidden = !r.linkCancelar;
+    $('okCancelar').textContent = 'Marcou errado? Cancelar ' + (S.retorno ? 'este retorno' : 'esta consulta');
     ir(4);
   }
 
@@ -798,6 +835,45 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     }).catch(function () { falhaInicial('Sem conexão com a agenda. Verifique sua internet e abra o link de novo.'); });
   }
 
+  /* ---------- Retorno (link enviado pela Dra.) ---------- */
+  function dataCurtaTxt(ds) { var p = ds.split('-'); return p[2] + '/' + p[1]; }
+  function telaInfo(titulo, sub, ficha, acoes) {
+    for (var i = 1; i <= 5; i++) $('etapa' + i).hidden = true;
+    $('carregando').hidden = true; $('passos').hidden = true; $('faixaRetorno').hidden = true;
+    $('etapa6').hidden = false; $('cErro').hidden = true;
+    $('t6').textContent = titulo; $('cSub').textContent = sub; $('cFicha').innerHTML = ficha || ''; $('cAcoes').innerHTML = acoes || '';
+    window.scrollTo(0, 0);
+  }
+  function iniciarRetorno(cod, k, depois) {
+    history.replaceState(null, '', location.pathname);
+    return api({ acao: 'retornoInfo', codigo: cod, k: k }).then(function (r) {
+      if (!r.ok) { telaInfo('Link inválido', r.erro || 'Não foi possível abrir este link.', '', '<a class="btn sec" href="./">Ir para o agendamento</a>'); return; }
+      var animal = r.animal || 'seu animal';
+      var falar = 'https://wa.me/' + r.profissional.whatsapp + '?text=' + encodeURIComponent('Olá! Gostaria de marcar o retorno de ' + animal + ' (consulta de ' + dataCurtaTxt(r.dataConsulta) + ', código ' + r.codigo + ').');
+      if (r.situacao === 'agendado') {
+        var m = r.marcado;
+        telaInfo('Retorno já agendado', 'O retorno de ' + animal + ' já está marcado. Confira abaixo.', fichaTutor({ data: m.data, hora: m.hora, fim: m.fim, clinica: m.clinica, animal: r.animal }),
+          '<a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m.clinica.nome + ', ' + m.clinica.endereco) + '">Como chegar</a>' +
+          (m.linkCancelar ? '<button class="btn sec" type="button" id="cancRet">Cancelar ou trocar o horário</button>' : ''));
+        if (m.linkCancelar) $('cancRet').onclick = function () { var u = new URL(m.linkCancelar); abrirCancelamento(u.searchParams.get('cancelar'), u.searchParams.get('k')); };
+        return;
+      }
+      if (r.situacao === 'expirado') { telaInfo('Prazo do retorno encerrado', 'O retorno podia ser marcado até ' + dataCurtaTxt(r.ate) + '. Fale com a ' + r.profissional.nome + ' pelo WhatsApp.', '', '<a class="btn zap" target="_blank" rel="noopener" href="' + esc(falar) + '">Falar pelo WhatsApp</a>'); return; }
+      if (r.situacao !== 'aberto') { telaInfo('Consulta cancelada', 'Esta consulta foi cancelada, então não há retorno para marcar.', '', '<a class="btn sec" href="./">Agendar consulta</a>'); return; }
+      D = { profissional: r.profissional, agenda: r.agenda, clinicas: r.clinicas, campos: [], disponibilidade: r.disponibilidade, hoje: r.hoje };
+      S = { etapa: 1, clinica: S.clinica || null, data: null, hora: null, mes: null, valores: {}, resultado: null,
+        retorno: { codigo: r.codigo, k: k, animal: animal, especie: r.especie, tutor: r.tutor, ate: r.ate } };
+      $('frTitulo').textContent = 'Retorno de ' + animal;
+      $('frTexto').textContent = 'Escolha um horário até ' + dataLonga(r.ate) + '.';
+      $('faixaRetorno').hidden = false;
+      var lis = $('passos').querySelectorAll('button');
+      lis[2].textContent = 'Confirmar';
+      if (D.clinicas.length === 1) S.clinica = D.clinicas[0].id;
+      $('t1').textContent = 'Onde será o retorno?';
+      if (depois) depois(); else ir(1);
+    }).catch(function () { falhaInicial('Sem conexão com a agenda. Verifique sua internet e abra o link de novo.'); });
+  }
+
   /* ---------- Início ---------- */
   function falhaInicial(m) {
     $('carregando').innerHTML = '<p class="vazio" style="text-align:left">' + esc(m || 'Não foi possível carregar a agenda. Verifique sua conexão.') +
@@ -807,6 +883,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   var qs = new URLSearchParams(location.search);
   if (qs.get('confirmar') && qs.get('k')) { confirmarPresenca(qs.get('confirmar'), qs.get('k')); return; }
   if (qs.get('cancelar') && qs.get('k')) { abrirCancelamento(qs.get('cancelar'), qs.get('k')); return; }
+  if (qs.get('retorno') && qs.get('k')) { iniciarRetorno(qs.get('retorno'), qs.get('k')); return; }
   carregar(function () {
     if (D.profissional && D.profissional.crmv) {
       $('rodapeTexto').innerHTML = esc(D.profissional.nome.replace(/^Dra?\.?\s+/i, '')) + ', médica veterinária, ' + esc(D.profissional.crmv) + '<br>' + esc(D.profissional.titulo || '');

@@ -224,6 +224,15 @@
   .ev .ok { display: inline-block; margin-left: 4px; color: #1F6B3F; font-weight: 700; }
   .ficha-in dd .estado { margin-top: 0; }
 
+  /* Retorno */
+  .selo.ret { background: #EEF1F8; color: #3F51B5; }
+  .ev .selo.ret { margin-left: 4px; padding: 0 6px; font-size: 10.5px; }
+  .ret { background: var(--porcelana); border-radius: 14px; padding: 14px; margin: 0 0 16px; }
+  .ret h3 { font-size: 17px; margin: 0 0 4px; }
+  .ret p { margin: 0; font-size: 14px; color: var(--cinza); line-height: 1.45; }
+  .ret .acts { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .ret .acts .btn { flex: 1; min-width: 130px; }
+
   /* Navegação inferior no celular (jeito de app) */
   .navbaixo { display: none; }
   @media (max-width: 759px) {
@@ -461,6 +470,39 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     return 'Olá' + (tutor ? ', ' + tutor : '') + '! Aqui é da agenda da ' + cfg.profissional.nome + '. Passando para lembrar da consulta de ' + animal + ' ' + quando + ', às ' + a.hora + ', na ' + a.clinica + (end ? ' (' + end + ')' : '') + '.' +
       (a.linkPresenca ? '\n\nPode confirmar a presença tocando aqui: ' + a.linkPresenca : '\n\nPode confirmar a presença respondendo esta mensagem?') + '\n\nSe não puder vir, é só responder que a gente remarca.';
   }
+  function dataCurtaS(ds) { var p = ds.split('-'); return p[2] + '/' + p[1]; }
+  function msgRetorno(a) {
+    var animal = valor(a, 'animal') || 'seu animal', tutor = (valor(a, 'tutor') || '').split(' ')[0];
+    return 'Olá' + (tutor ? ', ' + tutor : '') + '! Aqui é da agenda da ' + cfg.profissional.nome + '. Para marcar o retorno de ' + animal +
+      ', é só escolher o dia e o horário por este link (disponível até ' + DIAS[semana(a.prazoRetorno)].toLowerCase() + ', ' + dataCurtaS(a.prazoRetorno) + '):\n\n' + a.linkRetorno +
+      '\n\nOs dados de vocês já estão salvos, é só confirmar.';
+  }
+  function emailTutorDe(a) {
+    var f = cfg.campos.filter(function (c) { return c.tipo === 'email'; })[0];
+    return f ? String(a.dados[f.rotulo] || '').trim() : '';
+  }
+  function blocoRetorno(a) {
+    var cancel = a.status === 'Cancelado';
+    if (a.tipo === 'Retorno') {
+      var o = porCodigo(a.origem);
+      return '<div class="ret"><h3>Retorno</h3><p>Este horário é o retorno da consulta de ' + (o ? dataCurtaS(o.data) : '') + ' (' + esc(a.origem) + ').</p>' +
+        (o ? '<div class="acts"><button class="btn sec mini" type="button" data-abrir="' + esc(o.codigo) + '">Ver consulta</button></div>' : '') + '</div>';
+    }
+    if (cancel || !a.linkRetorno) return '';
+    var marcado = dados.agendamentos.filter(function (x) { return x.origem === a.codigo && x.status !== 'Cancelado'; })[0];
+    var h = '<div class="ret"><h3>Retorno</h3>';
+    if (marcado) {
+      return h + '<p>Agendado para <b>' + DIAS[semana(marcado.data)].toLowerCase() + ', ' + dataCurtaS(marcado.data) + ' às ' + esc(marcado.hora) + '</b>, na ' + esc(marcado.clinica) + '.</p>' +
+        '<div class="acts"><button class="btn sec mini" type="button" data-abrir="' + esc(marcado.codigo) + '">Ver retorno</button></div></div>';
+    }
+    if (a.data > dados.hoje) return h + '<p>O link do retorno fica disponível a partir do dia da consulta.</p></div>';
+    if (dados.hoje > a.prazoRetorno) return h + '<p>O prazo para marcar o retorno terminou em ' + dataCurtaS(a.prazoRetorno) + '.</p></div>';
+    var tel = telefoneTutor(a), email = emailTutorDe(a);
+    return h + '<p>Pode ser marcado até <b>' + DIAS[semana(a.prazoRetorno)].toLowerCase() + ', ' + dataCurtaS(a.prazoRetorno) + '</b>. Envie o link: o tutor escolhe o horário sem preencher nada de novo.' +
+      (a.retorno ? '<br><span class="estado lembrado" style="margin-top:6px">' + esc(a.retorno) + '</span>' : '') + '</p>' +
+      '<div class="acts">' + (tel ? '<a class="btn zap mini" target="_blank" rel="noopener" data-retorno-zap="' + esc(a.codigo) + '" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(msgRetorno(a)) + '">Pelo WhatsApp</a>' : '') +
+      (email ? '<button class="btn sec mini" type="button" data-retorno-email="' + esc(a.codigo) + '">Por e-mail</button>' : '') + '</div></div>';
+  }
   function linkLembrete(a) { var t = telefoneTutor(a); return t ? 'https://wa.me/' + t + '?text=' + encodeURIComponent(msgLembrete(a)) : ''; }
   function marcar(cod, campo, val) {
     var a = porCodigo(cod);
@@ -589,7 +631,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       cs.forEach(function (a) {
         var top = px(minutos(a.hora)), alt = Math.max(28, px(fimMin(a)) - top - 3);
         col += '<button type="button" class="ev" data-ficha="' + esc(a.codigo) + '" style="top:' + (top + 1) + 'px;height:' + alt + 'px;' + estiloCor(a.clinica) + '">' +
-          '<span class="t">' + esc(a.hora) + '</span>' + (a.presenca ? '<span class="ok" title="Presença confirmada">✓</span>' : '') + (ehNova(a) ? '<span class="selo nova">Nova</span>' : '') +
+          '<span class="t">' + esc(a.hora) + '</span>' + (a.tipo === 'Retorno' ? '<span class="selo ret">Retorno</span>' : '') + (a.presenca ? '<span class="ok" title="Presença confirmada">✓</span>' : '') + (ehNova(a) ? '<span class="selo nova">Nova</span>' : '') +
           '<b>' + esc(nomePaciente(a)) + '</b><span class="c">' + esc(a.clinica) + '</span></button>';
       });
       if (ds === agora.data && agora.min >= hIni * 60 && agora.min <= hFim * 60) col += '<div class="agora" style="top:' + px(agora.min) + 'px"></div>';
@@ -625,7 +667,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       var tutor = valor(a, 'tutor'), cancel = a.status === 'Cancelado';
       h += '<button type="button" class="ag' + (cancel ? ' cancelado' : '') + '" data-ficha="' + esc(a.codigo) + '" style="--cor:' + corDe(a.clinica) + '">' +
         '<span class="h">' + esc(a.hora) + '<small>até ' + esc(a.fim) + '</small></span>' +
-        '<span class="q"><b>' + esc(nomePaciente(a)) + '</b>' + (cancel ? '<span class="selo">' + (/tutor/.test(a.presenca || '') ? 'Cancelada pelo tutor' : 'Cancelada') + '</span>' : '') + (ehNova(a) ? '<span class="selo nova">Nova</span>' : '') +
+        '<span class="q"><b>' + esc(nomePaciente(a)) + '</b>' + (a.tipo === 'Retorno' ? '<span class="selo ret">Retorno</span>' : '') + (cancel ? '<span class="selo">' + (/tutor/.test(a.presenca || '') ? 'Cancelada pelo tutor' : 'Cancelada') + '</span>' : '') + (ehNova(a) ? '<span class="selo nova">Nova</span>' : '') +
         '<span class="m" style="display:block">' + esc(a.clinica) + (tutor ? ', tutor ' + esc(tutor) : '') + '</span>' + seloEstado(a) + '</span><span class="seta" aria-hidden="true">›</span></button>';
     });
     return h;
@@ -638,7 +680,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     var tel = telefoneTutor(a), cancel = a.status === 'Cancelado', animal = valor(a, 'animal');
     var msg = 'Olá! Aqui é a ' + cfg.profissional.nome + '. Confirmo a consulta ' + (animal ? 'de ' + animal + ' ' : '') + 'em ' + dataCurta(a.data).slice(0, 5) + ', às ' + a.hora + ', na ' + a.clinica + '.';
     var criado = a.criadoEm.split(' ');
-    var h = '<div class="ficha-topo" style="--cor:' + corDe(a.clinica) + '"><span class="tarja"></span><div><h2 id="dlgTitulo">' + esc(nomePaciente(a)) + (cancel ? '<span class="selo">Cancelada</span>' : '') + '</h2>' +
+    var h = '<div class="ficha-topo" style="--cor:' + corDe(a.clinica) + '"><span class="tarja"></span><div><h2 id="dlgTitulo">' + esc(nomePaciente(a)) + (a.tipo === 'Retorno' ? '<span class="selo ret">Retorno</span>' : '') + (cancel ? '<span class="selo">Cancelada</span>' : '') + '</h2>' +
       '<p>' + esc(dataLonga(a.data)) + ', ' + esc(a.hora) + ' às ' + esc(a.fim) + '<br>' + esc(a.clinica) + '</p></div>' +
       '<button type="button" class="fechar" data-fechar="1" aria-label="Fechar">×</button></div>' +
       '<dl>' + Object.keys(a.dados).filter(function (k) { return a.dados[k]; }).map(function (k) { return '<dt>' + esc(k.trim()) + '</dt><dd>' + esc(a.dados[k]) + '</dd>'; }).join('') +
@@ -646,6 +688,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       (!cancel ? '<dt>Presença</dt><dd>' + (a.presenca ? '<span class="estado ok">✓ ' + esc(a.presenca.replace(/^Confirmada /, 'Confirmada ')) + '</span>' : 'Ainda não confirmada') + '</dd>' +
         '<dt>Lembrete</dt><dd>' + (a.lembrete ? esc(a.lembrete) : 'Não enviado') + '</dd>' : '') +
       '<dt>Código</dt><dd>' + esc(a.codigo) + '</dd><dt>Agendada em</dt><dd>' + esc((criado[0] || '').split('-').reverse().join('/') + ' ' + (criado[1] || '')) + '</dd></dl>' +
+      blocoRetorno(a) +
       '<div class="ficha-acts">' +
       (tel && !cancel && a.data >= dados.hoje ? '<a class="btn zap" target="_blank" rel="noopener" data-lembrar="' + esc(a.codigo) + '" href="' + esc(linkLembrete(a)) + '">Enviar lembrete pelo WhatsApp</a>' : '') +
       (tel && !cancel ? '<a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(msg) + '">Conversar com o tutor</a>' : '') +
@@ -661,6 +704,19 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   function reabrir(cod) { if (fichaAberta === 'lembretes') abrirLembretes(); else abrirFicha(cod); if (aba === 'agendamentos') desenhar(); }
   $('dlg').addEventListener('click', function (e) {
     if (e.target === $('dlg')) { $('dlg').close(); return; }
+    var ab = e.target.closest('[data-abrir]');
+    if (ab) { abrirFicha(ab.getAttribute('data-abrir')); return; }
+    var rz = e.target.closest('[data-retorno-zap]');
+    if (rz) { var c3 = rz.getAttribute('data-retorno-zap'); marcar(c3, 'retorno', true).then(function () { reabrir(c3); }).catch(function (er) { aviso(er.message, true); }); return; }
+    var re = e.target.closest('[data-retorno-email]');
+    if (re) {
+      var c4 = re.getAttribute('data-retorno-email'); re.disabled = true; re.textContent = 'Enviando…';
+      api({ acao: 'adminEnviarRetorno', codigo: c4 }).then(function (r) {
+        if (!r.ok) throw new Error(r.erro);
+        porCodigo(c4).retorno = r.valor; reabrir(c4); aviso('Link do retorno enviado para ' + r.email + '.');
+      }).catch(function (er) { re.disabled = false; re.textContent = 'Por e-mail'; aviso(er.message, true); });
+      return;
+    }
     var lk = e.target.closest('[data-lembrar]');
     if (lk) { var c1 = lk.getAttribute('data-lembrar'); marcar(c1, 'lembrete', true).then(function () { reabrir(c1); }).catch(function (er) { aviso(er.message, true); }); return; }
     var pb = e.target.closest('[data-presenca]');
@@ -771,6 +827,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       '<label class="c">Duração<select data-k="agenda.duracaoMin" data-num="1">' + [[30,'30 min'],[40,'40 min'],[45,'45 min'],[50,'50 min'],[60,'1 hora'],[90,'1h30'],[120,'2 horas']].map(function (m) { return '<option value="' + m[0] + '"' + (a.duracaoMin === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></label>' +
       '<label class="c">Antecedência mínima<span class="d">Horas antes da consulta</span><input type="number" min="0" max="168" data-k="agenda.antecedenciaMinHoras" data-num="1" value="' + a.antecedenciaMinHoras + '"></label>' +
       '<label class="c">Agenda aberta por<span class="d">Dias à frente</span><input type="number" min="1" max="180" data-k="agenda.diasAFrente" data-num="1" value="' + a.diasAFrente + '"></label></div>' +
+      '<label class="c" style="max-width:320px">Prazo do retorno<span class="d">Dias depois da consulta em que o tutor pode marcar o retorno pelo link</span><input type="number" min="1" max="120" data-k="agenda.retornoDias" data-num="1" value="' + (a.retornoDias == null ? 30 : a.retornoDias) + '"></label>' +
       '<label class="c">Recado na confirmação<span class="d">O tutor lê isto logo depois de agendar</span><textarea data-k="agenda.mensagemConfirmacao">' + esc(a.mensagemConfirmacao) + '</textarea></label></section>' +
       '<section class="bloco"><h3 style="margin-bottom:14px">Avisos ao tutor</h3>' +
       chk('agenda.emailTutor', 'Enviar a confirmação por e-mail quando o tutor informar o e-mail') +
