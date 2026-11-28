@@ -171,6 +171,12 @@
   .chips span { display: inline-block; padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--linha); cursor: pointer; background: #fff; }
   .chips input:checked + span { background: var(--vinho); border-color: var(--vinho); color: #fff; }
   .chips input:focus-visible + span { outline: 3px solid var(--vinho); outline-offset: 2px; }
+  .outra-txt { margin-top: 10px; }
+  .outra-txt[hidden] { display: none !important; }
+  .cancelar-link { display: inline-block; margin-top: 18px; border: 0; background: none; color: var(--cinza); font-size: 13.5px; text-decoration: underline; cursor: pointer; }
+  .btn.perigo { background: #fff; color: var(--erro); border: 1.5px solid #EBC5C7; }
+  .btn.perigo:hover { background: #FBECEC; }
+  .aviso-prazo { background: #FBF3E8; color: #7A4B12; border-radius: 12px; padding: 12px 14px; font-size: 14.5px; margin: 16px 0 0; text-align: left; }
   .aceite { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: var(--cinza); margin: 6px 0 22px; cursor: pointer; }
   .aceite input { width: 20px; height: 20px; accent-color: var(--vinho); margin-top: 1px; flex: none; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
@@ -299,6 +305,7 @@
         <a class="btn sec" id="okAgenda" target="_blank" rel="noopener">Salvar na minha agenda</a>
         <a class="btn sec" id="okMapa" target="_blank" rel="noopener">Como chegar</a>
       </div>
+      <button type="button" class="cancelar-link" id="okCancelar" hidden>Marcou errado? Cancelar esta consulta</button>
       <div class="outra">
         <button class="btn sec" type="button" id="outra">Agendar outra consulta</button>
         <p>Para outro animal, por exemplo. Seus dados de contato já ficam preenchidos.</p>
@@ -317,6 +324,13 @@
         <a class="btn sec" id="pMapa" target="_blank" rel="noopener">Como chegar</a>
         <a class="btn sec" href="./">Agendar nova consulta</a>
       </div>
+    </section>
+    <section class="etapa ok" id="etapa6" hidden aria-labelledby="t6">
+      <h1 id="t6" tabindex="-1">Cancelar consulta</h1>
+      <p class="sub" style="margin:0 auto" id="cSub"></p>
+      <dl class="ficha" id="cFicha"></dl>
+      <p class="alerta" id="cErro" role="alert" hidden></p>
+      <div class="pilha" id="cAcoes"></div>
     </section>
   </div>
 
@@ -538,9 +552,12 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     var req = f.obrigatorio ? ' required aria-required="true"' : '';
     var ctrl;
     if (f.tipo === 'selecao' && f.opcoes.length <= 4) {
+      var outra = opcaoOutra(f), livre = v && f.opcoes.indexOf(v) === -1 && outra;
       ctrl = '<div class="chips" role="radiogroup" aria-labelledby="r_' + f.id + '">' + f.opcoes.map(function (o) {
-        return '<label><input type="radio" name="' + id + '" value="' + esc(o) + '"' + (v === o ? ' checked' : '') + '><span>' + esc(o) + '</span></label>';
-      }).join('') + '</div>';
+        var marcado = v === o || (livre && o === outra);
+        return '<label><input type="radio" name="' + id + '" value="' + esc(o) + '"' + (marcado ? ' checked' : '') + '><span>' + esc(o) + '</span></label>';
+      }).join('') + '</div>' +
+        (outra ? '<input type="text" class="outra-txt" id="o_' + f.id + '" maxlength="40" placeholder="Qual ' + esc(f.rotulo.toLowerCase()) + '?" aria-label="Qual ' + esc(f.rotulo.toLowerCase()) + '?" value="' + esc(livre ? v : '') + '"' + (livre ? '' : ' hidden') + '>' : '');
       return '<div class="campo" data-campo="' + esc(f.id) + '"><span class="rot" id="r_' + f.id + '">' + esc(f.rotulo) + opc + '</span>' + ctrl + ajuda + '<span class="msg" id="m_' + f.id + '" aria-live="polite"></span></div>';
     }
     if (f.tipo === 'selecao') {
@@ -571,14 +588,19 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     for (var t = 9; t < 11; t++) { var s = 0; for (var i = 0; i < t; i++) s += +d[i] * (t + 1 - i); if (((s * 10) % 11) % 10 !== +d[t]) return false; }
     return true;
   }
+  function opcaoOutra(f) { return f.opcoes.filter(function (o) { return /^outr[oa]s?$/i.test(o.trim()); })[0] || ''; }
+  function outraMarcada(f) { var r = document.querySelector('input[name="c_' + f.id + '"]:checked'); return !!(r && opcaoOutra(f) && r.value === opcaoOutra(f)); }
   function campoPorId(id) { return D.campos.filter(function (f) { return f.id === id; })[0]; }
   function lerValor(f) {
-    if (f.tipo === 'selecao' && f.opcoes.length <= 4) { var r = document.querySelector('input[name="c_' + f.id + '"]:checked'); return r ? r.value : ''; }
+    if (f.tipo === 'selecao' && f.opcoes.length <= 4) {
+      if (outraMarcada(f)) { var o = $('o_' + f.id); return o ? o.value.trim() : ''; }
+      var r = document.querySelector('input[name="c_' + f.id + '"]:checked'); return r ? r.value : '';
+    }
     var el = $('c_' + f.id); return el ? el.value.trim() : '';
   }
   function validar(f, mostrar) {
     var v = lerValor(f), m = '';
-    if (!v) { if (f.obrigatorio) m = f.tipo === 'selecao' ? 'Escolha uma opção.' : 'Preencha este campo.'; }
+    if (!v) { if (f.obrigatorio || (f.tipo === 'selecao' && outraMarcada(f))) m = f.tipo === 'selecao' ? (outraMarcada(f) ? 'Escreva qual é.' : 'Escolha uma opção.') : 'Preencha este campo.'; }
     else if (f.tipo === 'cpf' && !cpfValido(v)) m = 'Confira o CPF. Algum número parece estar errado.';
     else if (f.tipo === 'telefone' && v.replace(/\D/g, '').length < 10) m = 'Informe o número com DDD.';
     else if (f.tipo === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) m = 'Confira o e-mail.';
@@ -600,7 +622,12 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   });
   $('campos').addEventListener('change', function (e) {
     var box = e.target.closest('[data-campo]'); if (!box) return;
-    var f = campoPorId(box.getAttribute('data-campo')); S.valores[f.id] = lerValor(f);
+    var f = campoPorId(box.getAttribute('data-campo'));
+    if (e.target.type === 'radio' && $('o_' + f.id)) {
+      var mostrar = outraMarcada(f); $('o_' + f.id).hidden = !mostrar;
+      if (mostrar) $('o_' + f.id).focus();
+    }
+    S.valores[f.id] = lerValor(f);
     if (box.classList.contains('invalido')) validar(f, true);
   });
   $('campos').addEventListener('focusout', function (e) {
@@ -614,7 +641,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     var primeiroErro = null, dados = {};
     D.campos.forEach(function (f) { if (!validar(f, true) && !primeiroErro) primeiroErro = f; dados[f.id] = lerValor(f); });
     if (primeiroErro) {
-      var alvo = $('c_' + primeiroErro.id) || document.querySelector('input[name="c_' + primeiroErro.id + '"]');
+      var alvo = $('c_' + primeiroErro.id) || (outraMarcada(primeiroErro) && $('o_' + primeiroErro.id)) || document.querySelector('input[name="c_' + primeiroErro.id + '"]');
       if (alvo) alvo.focus();
       return;
     }
@@ -669,9 +696,14 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       '&location=' + encodeURIComponent(r.clinica.nome + ', ' + (r.clinica.endereco || '')) +
       '&details=' + encodeURIComponent('Código ' + r.codigo + '. ' + (D.agenda.mensagemConfirmacao || ''));
     $('okMapa').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.nome + ', ' + c.endereco);
+    $('okCancelar').hidden = !r.linkCancelar;
     ir(4);
   }
 
+  $('okCancelar').addEventListener('click', function () {
+    var u = new URL(S.resultado.linkCancelar);
+    abrirCancelamento(u.searchParams.get('cancelar'), u.searchParams.get('k'));
+  });
   $('outra').addEventListener('click', function () {
     var manter = {};
     D.campos.forEach(function (f) { if (f.tipo === 'cpf' || f.tipo === 'telefone' || f.tipo === 'email' || f.id === 'tutor') manter[f.id] = S.valores[f.id] || S.dados[f.id] || ''; });
@@ -708,6 +740,64 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     }).catch(function () { falhaInicial('Sem conexão com a agenda. Verifique sua internet e abra o link de novo.'); });
   }
 
+  /* ---------- Cancelamento pelo tutor (link do e-mail) ---------- */
+  function fichaTutor(r) {
+    var p = r.data.split('-');
+    return [['Clínica', r.clinica.nome], ['Dia', DIAS_CAP[semana(r.data)] + ', ' + (+p[2]) + ' de ' + MESES[+p[1] - 1]], ['Horário', r.hora + ' às ' + r.fim]]
+      .concat(r.animal ? [['Paciente', r.animal]] : []).map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + esc(l[1]) + '</dd></div>'; }).join('');
+  }
+  function zapTutor(r, texto) { return 'https://wa.me/' + r.whatsapp + '?text=' + encodeURIComponent(texto); }
+  function mostrarCancelamento(r, cod, k) {
+    for (var i = 1; i <= 5; i++) $('etapa' + i).hidden = true;
+    $('carregando').hidden = true; $('etapa6').hidden = false; $('passos').hidden = true; $('cErro').hidden = true;
+    $('cFicha').innerHTML = fichaTutor(r);
+    var h = r.cancelarAteHoras, prazo = h + (h === 1 ? ' hora' : ' horas');
+    var falar = zapTutor(r, 'Olá! Preciso remarcar ou cancelar a consulta ' + (r.animal ? 'de ' + r.animal + ' ' : '') + '(' + r.data.split('-').reverse().slice(0, 2).join('/') + ' às ' + r.hora + ', código ' + r.codigo + ').');
+    if (r.situacao === 'cancelada_agora' || r.situacao === 'cancelada') {
+      $('t6').textContent = 'Consulta cancelada';
+      $('cSub').textContent = r.situacao === 'cancelada_agora' ? 'Pronto, o horário foi liberado. Quando quiser, é só agendar de novo.' : 'Esta consulta já estava cancelada.';
+      $('cAcoes').innerHTML = '<a class="btn" href="./">Agendar novo horário</a>';
+    } else if (r.situacao === 'passada') {
+      $('t6').textContent = 'Consulta já realizada';
+      $('cSub').textContent = 'A data desta consulta já passou.';
+      $('cAcoes').innerHTML = '<a class="btn sec" href="./">Agendar nova consulta</a>';
+    } else if (!r.podeCancelar) {
+      $('t6').textContent = 'Cancelar consulta';
+      $('cSub').textContent = 'Falta pouco para a consulta, então o cancelamento pelo site não está mais disponível.';
+      $('cAcoes').innerHTML = '<p class="aviso-prazo">Pelo site, dá para cancelar até ' + prazo + ' antes. Agora, fale com a ' + esc(r.profissional) + ' pelo WhatsApp.</p>' +
+        '<a class="btn zap" target="_blank" rel="noopener" href="' + esc(falar) + '">Falar pelo WhatsApp</a>';
+    } else {
+      $('t6').textContent = 'Cancelar consulta?';
+      $('cSub').textContent = 'Confira os dados abaixo. Ao cancelar, o horário fica livre para outro paciente.';
+      $('cAcoes').innerHTML = '<button class="btn perigo" type="button" id="cConfirmar">Sim, cancelar consulta</button>' +
+        '<a class="btn sec" target="_blank" rel="noopener" href="' + esc(falar) + '">Prefiro remarcar pelo WhatsApp</a>' +
+        '<a class="btn sec" href="./">Manter a consulta</a>';
+      $('cConfirmar').onclick = function () {
+        var b = this; b.disabled = true; b.innerHTML = '<span class="gira" aria-hidden="true" style="border-color:rgba(163,36,42,.3);border-top-color:#A3242A"></span> Cancelando…';
+        api({ acao: 'cancelarTutor', codigo: cod, k: k }).then(function (r2) {
+          if (!r2.ok) throw new Error(r2.erro);
+          mostrarCancelamento(r2, cod, k);
+        }).catch(function (er) {
+          b.disabled = false; b.textContent = 'Sim, cancelar consulta';
+          $('cErro').textContent = er.message === 'Failed to fetch' ? 'Sem conexão. Verifique sua internet e tente de novo.' : er.message; $('cErro').hidden = false;
+        });
+      };
+    }
+    window.scrollTo(0, 0); $('t6').focus({ preventScroll: true });
+  }
+  function abrirCancelamento(cod, k) {
+    history.replaceState(null, '', location.pathname);
+    for (var i = 1; i <= 5; i++) $('etapa' + i).hidden = true;
+    $('passos').hidden = true; $('carregando').hidden = false;
+    api({ acao: 'consultaTutor', codigo: cod, k: k }).then(function (r) {
+      if (!r.ok) {
+        $('carregando').hidden = true; $('etapa6').hidden = false; $('cFicha').innerHTML = ''; $('cAcoes').innerHTML = '<a class="btn sec" href="./">Ir para o agendamento</a>';
+        $('t6').textContent = 'Link inválido'; $('cSub').textContent = r.erro || 'Não foi possível abrir esta consulta.'; return;
+      }
+      mostrarCancelamento(r, cod, k);
+    }).catch(function () { falhaInicial('Sem conexão com a agenda. Verifique sua internet e abra o link de novo.'); });
+  }
+
   /* ---------- Início ---------- */
   function falhaInicial(m) {
     $('carregando').innerHTML = '<p class="vazio" style="text-align:left">' + esc(m || 'Não foi possível carregar a agenda. Verifique sua conexão.') +
@@ -716,6 +806,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   }
   var qs = new URLSearchParams(location.search);
   if (qs.get('confirmar') && qs.get('k')) { confirmarPresenca(qs.get('confirmar'), qs.get('k')); return; }
+  if (qs.get('cancelar') && qs.get('k')) { abrirCancelamento(qs.get('cancelar'), qs.get('k')); return; }
   carregar(function () {
     if (D.profissional && D.profissional.crmv) {
       $('rodapeTexto').innerHTML = esc(D.profissional.nome.replace(/^Dra?\.?\s+/i, '')) + ', médica veterinária, ' + esc(D.profissional.crmv) + '<br>' + esc(D.profissional.titulo || '');

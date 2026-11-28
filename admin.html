@@ -625,7 +625,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       var tutor = valor(a, 'tutor'), cancel = a.status === 'Cancelado';
       h += '<button type="button" class="ag' + (cancel ? ' cancelado' : '') + '" data-ficha="' + esc(a.codigo) + '" style="--cor:' + corDe(a.clinica) + '">' +
         '<span class="h">' + esc(a.hora) + '<small>até ' + esc(a.fim) + '</small></span>' +
-        '<span class="q"><b>' + esc(nomePaciente(a)) + '</b>' + (cancel ? '<span class="selo">Cancelada</span>' : '') + (ehNova(a) ? '<span class="selo nova">Nova</span>' : '') +
+        '<span class="q"><b>' + esc(nomePaciente(a)) + '</b>' + (cancel ? '<span class="selo">' + (/tutor/.test(a.presenca || '') ? 'Cancelada pelo tutor' : 'Cancelada') + '</span>' : '') + (ehNova(a) ? '<span class="selo nova">Nova</span>' : '') +
         '<span class="m" style="display:block">' + esc(a.clinica) + (tutor ? ', tutor ' + esc(tutor) : '') + '</span>' + seloEstado(a) + '</span><span class="seta" aria-hidden="true">›</span></button>';
     });
     return h;
@@ -642,6 +642,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       '<p>' + esc(dataLonga(a.data)) + ', ' + esc(a.hora) + ' às ' + esc(a.fim) + '<br>' + esc(a.clinica) + '</p></div>' +
       '<button type="button" class="fechar" data-fechar="1" aria-label="Fechar">×</button></div>' +
       '<dl>' + Object.keys(a.dados).filter(function (k) { return a.dados[k]; }).map(function (k) { return '<dt>' + esc(k.trim()) + '</dt><dd>' + esc(a.dados[k]) + '</dd>'; }).join('') +
+      (cancel && a.presenca ? '<dt>Cancelamento</dt><dd>' + esc(a.presenca) + '</dd>' : '') +
       (!cancel ? '<dt>Presença</dt><dd>' + (a.presenca ? '<span class="estado ok">✓ ' + esc(a.presenca.replace(/^Confirmada /, 'Confirmada ')) + '</span>' : 'Ainda não confirmada') + '</dd>' +
         '<dt>Lembrete</dt><dd>' + (a.lembrete ? esc(a.lembrete) : 'Não enviado') + '</dd>' : '') +
       '<dt>Código</dt><dd>' + esc(a.codigo) + '</dd><dt>Agendada em</dt><dd>' + esc((criado[0] || '').split('-').reverse().join('/') + ' ' + (criado[1] || '')) + '</dd></dl>' +
@@ -774,6 +775,8 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       '<section class="bloco"><h3 style="margin-bottom:14px">Avisos ao tutor</h3>' +
       chk('agenda.emailTutor', 'Enviar a confirmação por e-mail quando o tutor informar o e-mail') +
       chk('agenda.lembreteVespera', 'Enviar lembrete por e-mail na véspera, por volta das 9h, com botão para confirmar presença') +
+      chk('agenda.cancelamentoOnline', 'Permitir que o tutor cancele pelo link do e-mail') +
+      '<label class="c" style="max-width:320px">Cancelar pelo site até<span class="d">Horas antes da consulta. Depois disso, o tutor é orientado a falar pelo WhatsApp.</span><input type="number" min="0" max="72" data-k="agenda.cancelarAteHoras" data-num="1" value="' + (a.cancelarAteHoras == null ? 4 : a.cancelarAteHoras) + '"></label>' +
       '<p style="margin:4px 0 0;color:var(--cinza-claro);font-size:13px">Para quem não informou e-mail, use o botão "Lembrar tutores" na aba Consultas: a mensagem do WhatsApp já vai pronta, com o link de confirmação.</p></section>' +
       '<section class="bloco"><h3 style="margin-bottom:14px">Seus avisos</h3>' +
       chk('agenda.avisarPorEmail', 'Receber e-mail a cada nova consulta') +
