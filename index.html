@@ -6,6 +6,8 @@
 <title>Agende sua consulta · Karina Macedo, Hematologia Veterinária</title>
 <meta name="description" content="Agende online sua consulta de hematologia veterinária com a Dra. Karina Macedo na Wellpet ou na VetMed, em Fortaleza.">
 <meta name="theme-color" content="#722331">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta property="og:title" content="Agende sua consulta com a Dra. Karina Macedo">
 <meta property="og:description" content="Hematologia veterinária especializada em Fortaleza. Escolha a clínica, o dia e o horário.">
 <meta property="og:image" content="logo-horizontal.png">
@@ -32,6 +34,7 @@
     --sans: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0; background: var(--porcelana); color: var(--tinta);
@@ -76,19 +79,22 @@
   /* Clínicas */
   .clinicas { display: grid; gap: 12px; }
   .clinica {
-    display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start;
-    width: 100%; text-align: left; padding: 18px 18px 16px; cursor: pointer;
-    background: var(--branco); border: 1.5px solid var(--linha); border-radius: 16px;
+    position: relative; display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; align-items: start;
+    padding: 18px 18px 16px; background: var(--branco); border: 1.5px solid var(--linha); border-radius: 16px;
     transition: border-color .15s, background .15s;
   }
   .clinica:hover { border-color: var(--rosa-borda); background: #FFFCFC; }
-  .clinica[aria-pressed="true"] { border-color: var(--vinho); background: var(--rosa); }
-  .clinica .nome { font-family: var(--serif); font-size: 23px; color: var(--vinho); line-height: 1.1; }
-  .clinica .marca { grid-row: 1 / span 3; grid-column: 2; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--rosa-borda); margin-top: 2px; }
-  .clinica[aria-pressed="true"] .marca { border: 6px solid var(--vinho); }
-  .clinica .end { color: var(--cinza); font-size: 14px; }
-  .clinica .hor { color: var(--tinta); font-size: 14px; font-weight: 500; }
-  .mapa { display: inline-block; margin-top: 2px; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .clinica.sel { border-color: var(--vinho); background: var(--rosa); }
+  .clinica .esc { position: absolute; inset: 0; border: 0; background: none; border-radius: 15px; cursor: pointer; z-index: 1; }
+  .clinica .nome { font-family: var(--serif); font-size: 24px; color: var(--vinho); line-height: 1.1; }
+  .clinica .marca { grid-row: 1 / span 4; grid-column: 2; align-self: center; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--rosa); }
+  .clinica .marca svg { width: 15px; height: 15px; stroke: var(--vinho); fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .clinica.sel .marca { background: var(--vinho); }
+  .clinica.sel .marca svg { stroke: #fff; }
+  .clinica .end { color: var(--cinza); font-size: 14px; line-height: 1.45; }
+  .clinica .hor { color: var(--tinta); font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 7px; }
+  .clinica .hor::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--cobre); flex: none; }
+  .mapa { position: relative; z-index: 2; justify-self: start; margin-top: 4px; font-size: 13px; font-weight: 600; text-decoration: none; padding: 4px 0; }
   .mapa:hover { text-decoration: underline; }
 
   /* Calendário: dias livres como hemácias */
@@ -117,7 +123,13 @@
     box-shadow: 0 6px 14px -6px rgba(114, 35, 49, .7);
   }
   .dia.hoje::after { content: ''; position: absolute; bottom: 9%; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
-  .legenda { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--cinza); margin: 12px 0 0; }
+  .atalho { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; margin: 0 0 18px; border-radius: 14px; border: 1.5px dashed var(--rosa-borda); background: #FFFBFB; cursor: pointer; }
+  .atalho:hover { background: var(--rosa); }
+  .atalho i { flex: none; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #FBF3F4 0 30%, #E4B9C0 66%, #F4E2E5 100%); }
+  .atalho span { font-size: 14px; color: var(--cinza); line-height: 1.35; }
+  .atalho b { display: block; color: var(--vinho); font-size: 15px; }
+  .legenda { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--cinza); margin: 14px 0 0; }
+  .legenda .prox { margin-left: auto; border: 0; background: none; color: var(--vinho); font-weight: 600; font-size: 13.5px; cursor: pointer; padding: 6px 0; }
   .legenda i { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #FBF3F4 0 30%, #E4B9C0 66%, #F4E2E5 100%); }
 
   .horarios { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--linha); }
@@ -197,6 +209,12 @@
   .codigo { font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--vinho); }
   .nota { color: var(--cinza); font-size: 14.5px; margin: 16px auto 0; max-width: 44ch; }
   .pilha { display: grid; gap: 10px; margin-top: 22px; }
+  .outra { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--linha); }
+  .outra .btn { background: var(--porcelana); border-color: var(--porcelana); }
+  .outra .btn:hover { background: var(--rosa); }
+  .outra p { margin: 8px 0 0; font-size: 13.5px; color: var(--cinza-claro); }
+  .enviado { display: inline-flex; align-items: center; gap: 8px; margin: 14px auto 0; padding: 8px 14px; border-radius: 999px; background: #EEF6F0; color: #1F6B3F; font-size: 13.5px; font-weight: 600; }
+  .enviado svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
   .carregando { text-align: center; padding: 40px 0; color: var(--cinza); }
   .carregando .celula { width: 56px; height: 56px; margin: 0 auto 12px; animation: pulsa 1.4s ease-in-out infinite; }
@@ -232,7 +250,7 @@
     </div>
 
     <section class="etapa" id="etapa1" hidden aria-labelledby="t1">
-      <h1 id="t1" tabindex="-1">Onde você quer ser atendido?</h1>
+      <h1 id="t1" tabindex="-1">Onde será a consulta?</h1>
       <p class="sub">Escolha a clínica. Os horários livres aparecem no próximo passo.</p>
       <div class="clinicas" id="clinicas"></div>
     </section>
@@ -269,15 +287,34 @@
       </svg>
       <h1 id="t4" tabindex="-1">Consulta agendada</h1>
       <p class="sub" style="margin:0 auto" id="okSub"></p>
+      <div id="okEmail"></div>
       <dl class="ficha" id="ficha"></dl>
       <p class="nota" id="okNota"></p>
       <div class="pilha">
         <a class="btn zap" id="okZap" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>
-          Avisar a Dra. Karina no WhatsApp
+          Avisar pelo WhatsApp
         </a>
         <a class="btn sec" id="okAgenda" target="_blank" rel="noopener">Salvar na minha agenda</a>
         <a class="btn sec" id="okMapa" target="_blank" rel="noopener">Como chegar</a>
+      </div>
+      <div class="outra">
+        <button class="btn sec" type="button" id="outra">Agendar outra consulta</button>
+        <p>Para outro animal, por exemplo. Seus dados de contato já ficam preenchidos.</p>
+      </div>
+    </section>
+    <section class="etapa ok" id="etapa5" hidden aria-labelledby="t5">
+      <svg class="celula" id="pIcone" viewBox="0 0 96 96" aria-hidden="true">
+        <defs><radialGradient id="g3"><stop offset=".26" stop-color="#93374A"/><stop offset=".6" stop-color="#6A1F2E"/><stop offset="1" stop-color="#8A3443"/></radialGradient></defs>
+        <circle class="disco" cx="48" cy="48" r="44" fill="url(#g3)"/>
+        <path d="M31 49 l11 11 l23 -24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1 id="t5" tabindex="-1">Confirmando…</h1>
+      <p class="sub" style="margin:0 auto" id="pSub"></p>
+      <dl class="ficha" id="pFicha"></dl>
+      <div class="pilha">
+        <a class="btn sec" id="pMapa" target="_blank" rel="noopener">Como chegar</a>
+        <a class="btn sec" href="./">Agendar nova consulta</a>
       </div>
     </section>
   </div>
@@ -290,6 +327,7 @@
 
 <script src="config.js?v=2"></script>
 <script>
+if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = window.self.location.href; } catch (e) { } }
 (function () {
   'use strict';
   var API = (window.AGENDA_CONFIG || {}).API_URL || '';
@@ -376,17 +414,18 @@
     var box = $('clinicas');
     if (!D.clinicas.length) { box.innerHTML = '<p class="vazio">Nenhuma clínica disponível para agendamento no momento.</p>'; return; }
     box.innerHTML = D.clinicas.map(function (c) {
-      return '<div><button type="button" class="clinica" data-id="' + esc(c.id) + '" aria-pressed="' + (S.clinica === c.id) + '">' +
-        '<span class="nome">' + esc(c.nome) + '</span><span class="marca" aria-hidden="true"></span>' +
-        '<span class="end">' + esc(c.endereco) + '</span>' +
+      return '<div class="clinica' + (S.clinica === c.id ? ' sel' : '') + '">' +
+        '<button type="button" class="esc" data-id="' + esc(c.id) + '" aria-label="Agendar na ' + esc(c.nome) + '"></button>' +
+        '<span class="nome">' + esc(c.nome) + '</span>' +
+        '<span class="marca" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>' +
+        '<span class="end">' + esc(String(c.endereco || '').replace(/,?\s*\d{5}-?\d{3}\s*$/, '')) + '</span>' +
         '<span class="hor">' + esc(resumoHorarios(c.horarios || {})) + '</span>' +
-        '</button>' +
         (c.endereco ? '<a class="mapa" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.nome + ', ' + c.endereco) + '">Ver no mapa</a>' : '') +
         '</div>';
     }).join('');
   }
   $('clinicas').addEventListener('click', function (e) {
-    var b = e.target.closest('.clinica'); if (!b) return;
+    var b = e.target.closest('.esc'); if (!b) return;
     var id = b.getAttribute('data-id');
     if (S.clinica !== id) { S.clinica = id; S.data = null; S.hora = null; S.mes = null; }
     ir(2);
@@ -412,11 +451,13 @@
       $('horarios').hidden = true; $('ir3').disabled = true; return;
     }
     if (!S.mes) S.mes = (S.data || datas[0]).slice(0, 7);
+    var prim = datas[0], primHora = disp[prim][0];
+    var atalho = S.data ? '' : '<button type="button" class="atalho" id="atalho"><i aria-hidden="true"></i><span>Próximo horário livre<b>' + esc(dataLonga(prim)) + ', às ' + primHora + '</b></span></button>';
     var lim = mesesPermitidos();
     var p = S.mes.split('-').map(Number);
     var primeiro = new Date(Date.UTC(p[0], p[1] - 1, 1, 12));
     var nDias = new Date(Date.UTC(p[0], p[1], 0)).getUTCDate();
-    var h = '<div class="mes"><button type="button" class="seta" id="mesAnt" aria-label="Mês anterior"' + (S.mes <= lim[0] ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+    var h = atalho + '<div class="mes"><button type="button" class="seta" id="mesAnt" aria-label="Mês anterior"' + (S.mes <= lim[0] ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' +
       '<strong aria-live="polite">' + MESES[p[1] - 1] + ' de ' + p[0] + '</strong>' +
       '<button type="button" class="seta" id="mesProx" aria-label="Próximo mês"' + (S.mes >= lim[1] ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>';
     h += '<div class="grade" role="grid">';
@@ -429,13 +470,22 @@
       var rot = dataLonga(ds) + (livres ? ', ' + livres.length + (livres.length > 1 ? ' horários livres' : ' horário livre') : ', sem horário');
       h += '<button type="button" class="' + cls + '" data-dia="' + ds + '" aria-label="' + rot + '"' + (livres ? '' : ' disabled') + (ds === S.data ? ' aria-pressed="true"' : '') + '>' + d + '</button>';
     }
-    h += '</div><p class="legenda"><i aria-hidden="true"></i> Dia com horário livre</p>';
+    var prox = trocarMes(S.mes, 1);
+    var temProx = S.mes < lim[1] && datas.some(function (x) { return x.slice(0, 7) === prox; });
+    var pp = prox.split('-').map(Number);
+    h += '</div><p class="legenda"><i aria-hidden="true"></i> Dia com horário livre' +
+      (temProx ? '<button type="button" class="prox" id="verProx">Ver ' + MESES[pp[1] - 1] + '</button>' : '') + '</p>';
     cal.innerHTML = h;
     desenharSlots();
   }
   $('calendario').addEventListener('click', function (e) {
     if (e.target.closest('#mesAnt')) { S.mes = trocarMes(S.mes, -1); desenharCalendario(); return; }
-    if (e.target.closest('#mesProx')) { S.mes = trocarMes(S.mes, 1); desenharCalendario(); return; }
+    if (e.target.closest('#mesProx') || e.target.closest('#verProx')) { S.mes = trocarMes(S.mes, 1); desenharCalendario(); return; }
+    if (e.target.closest('#atalho')) {
+      var ds0 = Object.keys(dispClinica()).sort()[0];
+      S.data = ds0; S.mes = ds0.slice(0, 7); S.hora = dispClinica()[ds0][0];
+      desenharCalendario(); $('ir3').scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+    }
     var b = e.target.closest('.dia.livre'); if (!b) return;
     S.data = b.getAttribute('data-dia'); S.hora = null;
     desenharCalendario();
@@ -602,6 +652,7 @@
     linhas.push(['Código', '<span class="codigo">' + esc(r.codigo) + '</span>']);
     $('ficha').innerHTML = linhas.map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + (l[0] === 'Código' ? l[1] : esc(l[1])) + '</dd></div>'; }).join('');
     $('okNota').textContent = D.agenda.mensagemConfirmacao || '';
+    $('okEmail').innerHTML = r.emailTutor ? '<span class="enviado"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>Confirmação enviada para ' + esc(r.emailTutor) + '</span>' : '';
     var p = r.data.split('-');
     var msg = 'Olá, ' + primeiroNome() + '! Agendei uma consulta pelo site.\n\n' +
       (animal ? 'Paciente: ' + animal + '\n' : '') +
@@ -620,12 +671,50 @@
     ir(4);
   }
 
+  $('outra').addEventListener('click', function () {
+    var manter = {};
+    D.campos.forEach(function (f) { if (f.tipo === 'cpf' || f.tipo === 'telefone' || f.tipo === 'email' || f.id === 'tutor') manter[f.id] = S.valores[f.id] || S.dados[f.id] || ''; });
+    S = { etapa: 1, clinica: null, data: null, hora: null, mes: null, valores: manter, resultado: null };
+    $('aceite').checked = false;
+    var b = this; b.disabled = true; b.textContent = 'Carregando…';
+    carregar(function () { b.disabled = false; b.textContent = 'Agendar outra consulta'; ir(1); })
+      .catch(function () { b.disabled = false; b.textContent = 'Agendar outra consulta'; ir(1); });
+  });
+
+  /* ---------- Confirmação de presença (link do lembrete) ---------- */
+  function confirmarPresenca(cod, k) {
+    $('passos').hidden = true;
+    history.replaceState(null, '', location.pathname);
+    api({ acao: 'presenca', codigo: cod, k: k }).then(function (r) {
+      $('carregando').hidden = true; $('etapa5').hidden = false;
+      if (!r.ok) {
+        $('t5').textContent = 'Link inválido';
+        $('pSub').textContent = r.erro || 'Não foi possível confirmar por este link.';
+        $('pIcone').hidden = true; return;
+      }
+      var p = r.data.split('-');
+      $('pFicha').innerHTML = [['Clínica', r.clinica.nome], ['Dia', DIAS_CAP[semana(r.data)] + ', ' + (+p[2]) + ' de ' + MESES[+p[1] - 1]], ['Horário', r.hora + ' às ' + r.fim]]
+        .concat(r.animal ? [['Paciente', r.animal]] : []).map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + esc(l[1]) + '</dd></div>'; }).join('');
+      $('pMapa').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.clinica.nome + ', ' + r.clinica.endereco);
+      if (r.situacao === 'confirmada') {
+        $('t5').textContent = 'Presença confirmada';
+        $('pSub').textContent = 'Obrigada por confirmar! Está tudo certo para o dia e horário abaixo.';
+      } else {
+        $('pIcone').hidden = true; $('pMapa').hidden = true;
+        $('t5').textContent = r.situacao === 'cancelada' ? 'Consulta cancelada' : 'Consulta já realizada';
+        $('pSub').textContent = r.situacao === 'cancelada' ? 'Esta consulta foi cancelada. Se quiser, agende um novo horário.' : 'A data desta consulta já passou.';
+      }
+    }).catch(function () { falhaInicial('Sem conexão com a agenda. Verifique sua internet e abra o link de novo.'); });
+  }
+
   /* ---------- Início ---------- */
   function falhaInicial(m) {
     $('carregando').innerHTML = '<p class="vazio" style="text-align:left">' + esc(m || 'Não foi possível carregar a agenda. Verifique sua conexão.') +
       '</p><div class="acoes"><button class="btn" type="button" id="tentar">Tentar de novo</button></div>';
     $('tentar').onclick = function () { location.reload(); };
   }
+  var qs = new URLSearchParams(location.search);
+  if (qs.get('confirmar') && qs.get('k')) { confirmarPresenca(qs.get('confirmar'), qs.get('k')); return; }
   carregar(function () {
     if (D.profissional && D.profissional.crmv) {
       $('rodapeTexto').innerHTML = esc(D.profissional.nome.replace(/^Dra?\.?\s+/i, '')) + ', médica veterinária, ' + esc(D.profissional.crmv) + '<br>' + esc(D.profissional.titulo || '');

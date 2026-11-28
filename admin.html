@@ -6,6 +6,8 @@
 <title>Agenda · Karina Macedo</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#722331">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -154,7 +156,9 @@
   .ficha-topo div { flex: 1; }
   .ficha-topo p { margin: 4px 0 0; color: var(--cinza); }
   .fechar { border: 0; background: #F1EBEC; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 20px; line-height: 1; color: var(--cinza); flex: none; }
-  .ficha-in dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 18px; font-size: 14.5px; }
+  .ficha-in dl { display: grid; grid-template-columns: minmax(92px, 40%) 1fr; gap: 7px 14px; margin: 0 0 18px; font-size: 14.5px; }
+  .ficha-in dt { font-size: 13.5px; }
+  .ficha-acts .txtbtn { justify-self: center; margin-top: 2px; }
   .ficha-in dt { color: var(--cinza); } .ficha-in dd { margin: 0; font-weight: 500; word-break: break-word; }
   .ficha-acts { display: grid; gap: 8px; }
   .confirma { background: #FBECEC; border-radius: 12px; padding: 12px; color: var(--erro); font-weight: 600; font-size: 14px; }
@@ -200,6 +204,40 @@
   .erro-l { color: var(--erro); font-weight: 600; font-size: 14px; min-height: 20px; margin: 8px 0 0; }
   .link-agenda { display: flex; gap: 8px; align-items: center; }
   .link-agenda input { margin: 0; }
+  /* Amanhã e lembretes */
+  .amanha { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--linha); border-radius: 16px; padding: 14px 16px; margin-bottom: 16px; flex-wrap: wrap; }
+  .amanha .ic { width: 42px; height: 42px; border-radius: 12px; background: var(--rosa); display: grid; place-items: center; flex: none; }
+  .amanha .ic svg { width: 22px; height: 22px; stroke: var(--vinho); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .amanha p { margin: 0; flex: 1; min-width: 180px; color: var(--cinza); font-size: 14px; line-height: 1.4; }
+  .amanha p b { display: block; color: var(--tinta); font-size: 15.5px; }
+  .lem { display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--linha); }
+  .lem:last-child { border-bottom: 0; }
+  .lem .h { font-weight: 700; color: var(--vinho); font-variant-numeric: tabular-nums; }
+  .lem .q b { display: block; font-size: 15px; }
+  .lem .q span { font-size: 13px; color: var(--cinza); }
+  .lem .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  @media (max-width: 520px) { .lem { grid-template-columns: 48px 1fr; } .lem .acts { grid-column: 1 / -1; justify-content: flex-start; } }
+  .estado { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 9px; margin-top: 3px; }
+  .estado.ok { background: #E7F4EC; color: #1F6B3F; }
+  .estado.lembrado { background: #EEF1F8; color: #3F51B5; }
+  .estado.pend { background: #F4EFF0; color: var(--cinza); }
+  .ev .ok { display: inline-block; margin-left: 4px; color: #1F6B3F; font-weight: 700; }
+  .ficha-in dd .estado { margin-top: 0; }
+
+  /* Navegação inferior no celular (jeito de app) */
+  .navbaixo { display: none; }
+  @media (max-width: 759px) {
+    .abas { display: none; }
+    .barra .in { padding-bottom: 12px; }
+    main { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+    .navbaixo { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: #fff; border-top: 1px solid var(--linha); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+    .navbaixo button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; font-size: 10.5px; font-weight: 600; color: var(--cinza-claro); cursor: pointer; }
+    .navbaixo svg { width: 23px; height: 23px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .navbaixo button[aria-selected="true"] { color: var(--vinho); }
+    .navbaixo button[aria-selected="true"] svg { stroke-width: 2.3; }
+    .salvar { bottom: calc(62px + env(safe-area-inset-bottom)); padding-bottom: 12px; }
+    .aviso { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -235,6 +273,13 @@
     </div>
   </header>
   <main id="conteudo"></main>
+  <nav class="navbaixo" id="navbaixo" role="tablist" aria-label="Seções">
+  <button role="tab" data-aba="agendamentos" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Consultas</button>
+  <button role="tab" data-aba="clinicas" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M9.5 20v-5h5v5M12 8.5v4M10 10.5h4"/></svg>Clínicas</button>
+  <button role="tab" data-aba="formulario" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Formulário</button>
+  <button role="tab" data-aba="bloqueios" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>Bloqueios</button>
+  <button role="tab" data-aba="ajustes" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4L5.3 5.3"/></svg>Ajustes</button>
+</nav>
 </div>
 
 <dialog id="dlg" aria-labelledby="dlgTitulo"><div class="ficha-in" id="dlgCorpo"></div></dialog>
@@ -248,6 +293,7 @@
 
 <script src="config.js?v=2"></script>
 <script>
+if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = window.self.location.href; } catch (e) { } }
 (function () {
   'use strict';
   var API = (window.AGENDA_CONFIG || {}).API_URL || '';
@@ -350,12 +396,16 @@
   document.addEventListener('visibilitychange', function () { if (dados && token && document.visibilityState === 'visible') atualizarConsultas(true).catch(function () { }); });
 
   /* ---------- Abas ---------- */
-  $('abas').addEventListener('click', function (e) {
+  function trocarAba(e) {
     var b = e.target.closest('button[data-aba]'); if (!b) return;
     aba = b.getAttribute('data-aba');
-    [].forEach.call($('abas').children, function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    [$('abas'), $('navbaixo')].forEach(function (nav) {
+      [].forEach.call(nav.children, function (x) { x.setAttribute('aria-selected', x.getAttribute('data-aba') === aba ? 'true' : 'false'); });
+    });
     desenhar(); window.scrollTo(0, 0);
-  });
+  }
+  $('abas').addEventListener('click', trocarAba);
+  $('navbaixo').addEventListener('click', trocarAba);
   function desenhar() {
     var f = { agendamentos: telaConsultas, clinicas: telaClinicas, formulario: telaFormulario, bloqueios: telaBloqueios, ajustes: telaAjustes }[aba];
     $('conteudo').innerHTML = f();
@@ -393,6 +443,32 @@
   function nomePaciente(a) { var an = valor(a, 'animal'), es = valor(a, 'especie'); return (an || 'Paciente') + (es ? ' (' + es + ')' : ''); }
   function ehNova(a) { return visto && a.criadoEm > visto && a.status !== 'Cancelado'; }
   function porCodigo(c) { return dados.agendamentos.filter(function (a) { return a.codigo === c; })[0]; }
+  function seloEstado(a) {
+    if (a.status === 'Cancelado') return '';
+    if (a.presenca) return '<span class="estado ok">✓ Presença confirmada</span>';
+    if (a.lembrete) return '<span class="estado lembrado">Lembrete enviado</span>';
+    return a.data >= dados.hoje ? '<span class="estado pend">Aguardando confirmação</span>' : '';
+  }
+  function semCep(t) { return String(t || '').replace(/,?\s*\d{5}-?\d{3}\s*$/, ''); }
+  function enderecoDe(nome) { var c = cfg.clinicas.filter(function (x) { return x.nome === nome; })[0]; return c ? semCep(c.endereco) : ''; }
+  function msgLembrete(a) {
+    var animal = valor(a, 'animal') || 'seu animal', tutor = (valor(a, 'tutor') || '').split(' ')[0];
+    var p = a.data.split('-'), quando;
+    if (a.data === dados.hoje) quando = 'hoje';
+    else if (a.data === addDias(dados.hoje, 1)) quando = 'amanhã, ' + DIAS[semana(a.data)].toLowerCase() + ' (' + p[2] + '/' + p[1] + ')';
+    else quando = DIAS[semana(a.data)].toLowerCase() + ', ' + p[2] + '/' + p[1];
+    var end = enderecoDe(a.clinica);
+    return 'Olá' + (tutor ? ', ' + tutor : '') + '! Aqui é da agenda da ' + cfg.profissional.nome + '. Passando para lembrar da consulta de ' + animal + ' ' + quando + ', às ' + a.hora + ', na ' + a.clinica + (end ? ' (' + end + ')' : '') + '.' +
+      (a.linkPresenca ? '\n\nPode confirmar a presença tocando aqui: ' + a.linkPresenca : '\n\nPode confirmar a presença respondendo esta mensagem?') + '\n\nSe não puder vir, é só responder que a gente remarca.';
+  }
+  function linkLembrete(a) { var t = telefoneTutor(a); return t ? 'https://wa.me/' + t + '?text=' + encodeURIComponent(msgLembrete(a)) : ''; }
+  function marcar(cod, campo, val) {
+    var a = porCodigo(cod);
+    return api({ acao: 'adminMarcar', codigo: cod, campo: campo, valor: val }).then(function (r) {
+      if (!r.ok) throw new Error(r.erro);
+      a[campo] = r.valor; return r;
+    });
+  }
 
   /* ---------- Consultas: agenda e lista ---------- */
   function bannerInstalar() {
@@ -404,8 +480,33 @@
       '</p><div class="acts">' + (promptInstalar ? '<button class="btn mini" type="button" id="instalarApp">Instalar</button>' : '') +
       '<button class="txtbtn" type="button" id="fecharBanner">Agora não</button></div></div>';
   }
+  function cardAmanha() {
+    var amanha = addDias(dados.hoje, 1), cs = consultasDoDia(amanha);
+    if (!cs.length) return '';
+    var conf = cs.filter(function (a) { return a.presenca; }).length;
+    var p = amanha.split('-');
+    return '<div class="amanha"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg></span>' +
+      '<p><b>Amanhã, ' + DIAS[semana(amanha)].toLowerCase() + ' ' + (+p[2]) + '/' + p[1] + ': ' + cs.length + (cs.length === 1 ? ' consulta' : ' consultas') + '</b>' +
+      (conf === cs.length ? 'Todas confirmadas.' : conf + ' de ' + cs.length + ' com presença confirmada.') + '</p>' +
+      '<button class="btn mini" type="button" id="lembrarTodos">Lembrar tutores</button></div>';
+  }
+  function abrirLembretes() {
+    var amanha = addDias(dados.hoje, 1), cs = consultasDoDia(amanha);
+    fichaAberta = 'lembretes';
+    var p = amanha.split('-');
+    var h = '<div class="ficha-topo"><div><h2 id="dlgTitulo">Lembretes de amanhã</h2><p>' + DIAS[semana(amanha)] + ', ' + (+p[2]) + ' de ' + MESES[+p[1] - 1] + '. Toque em WhatsApp para enviar a mensagem pronta, com o link de confirmação.</p></div>' +
+      '<button type="button" class="fechar" data-fechar="1" aria-label="Fechar">×</button></div>';
+    cs.forEach(function (a) {
+      var lk = linkLembrete(a);
+      h += '<div class="lem"><span class="h">' + esc(a.hora) + '</span><div class="q"><b>' + esc(nomePaciente(a)) + '</b><span>' + esc(a.clinica) + (valor(a, 'tutor') ? ', ' + esc(valor(a, 'tutor')) : '') + '</span><br>' + seloEstado(a) + '</div>' +
+        '<div class="acts">' + (lk ? '<a class="btn zap mini" target="_blank" rel="noopener" data-lembrar="' + esc(a.codigo) + '" href="' + esc(lk) + '">WhatsApp</a>' : '') +
+        (a.presenca ? '' : '<button type="button" class="btn sec mini" data-presenca="' + esc(a.codigo) + '">Confirmar</button>') + '</div></div>';
+    });
+    $('dlgCorpo').innerHTML = h;
+    if (!$('dlg').open) $('dlg').showModal();
+  }
   function telaConsultas() {
-    var h = bannerInstalar();
+    var h = bannerInstalar() + cardAmanha();
     h += '<div class="cal-barra"><div class="seg" role="group" aria-label="Modo de visualização">' +
       '<button type="button" data-modo="agenda" aria-pressed="' + (modo === 'agenda') + '">Agenda</button>' +
       '<button type="button" data-modo="lista" aria-pressed="' + (modo === 'lista') + '">Lista</button></div>' +
@@ -488,7 +589,7 @@
       cs.forEach(function (a) {
         var top = px(minutos(a.hora)), alt = Math.max(28, px(fimMin(a)) - top - 3);
         col += '<button type="button" class="ev" data-ficha="' + esc(a.codigo) + '" style="top:' + (top + 1) + 'px;height:' + alt + 'px;' + estiloCor(a.clinica) + '">' +
-          '<span class="t">' + esc(a.hora) + '</span>' + (ehNova(a) ? '<span class="selo nova">Nova</span>' : '') +
+          '<span class="t">' + esc(a.hora) + '</span>' + (a.presenca ? '<span class="ok" title="Presença confirmada">✓</span>' : '') + (ehNova(a) ? '<span class="selo nova">Nova</span>' : '') +
           '<b>' + esc(nomePaciente(a)) + '</b><span class="c">' + esc(a.clinica) + '</span></button>';
       });
       if (ds === agora.data && agora.min >= hIni * 60 && agora.min <= hFim * 60) col += '<div class="agora" style="top:' + px(agora.min) + 'px"></div>';
@@ -525,7 +626,7 @@
       h += '<button type="button" class="ag' + (cancel ? ' cancelado' : '') + '" data-ficha="' + esc(a.codigo) + '" style="--cor:' + corDe(a.clinica) + '">' +
         '<span class="h">' + esc(a.hora) + '<small>até ' + esc(a.fim) + '</small></span>' +
         '<span class="q"><b>' + esc(nomePaciente(a)) + '</b>' + (cancel ? '<span class="selo">Cancelada</span>' : '') + (ehNova(a) ? '<span class="selo nova">Nova</span>' : '') +
-        '<span class="m" style="display:block">' + esc(a.clinica) + (tutor ? ', tutor ' + esc(tutor) : '') + '</span></span><span class="seta" aria-hidden="true">›</span></button>';
+        '<span class="m" style="display:block">' + esc(a.clinica) + (tutor ? ', tutor ' + esc(tutor) : '') + '</span>' + seloEstado(a) + '</span><span class="seta" aria-hidden="true">›</span></button>';
     });
     return h;
   }
@@ -541,19 +642,33 @@
       '<p>' + esc(dataLonga(a.data)) + ', ' + esc(a.hora) + ' às ' + esc(a.fim) + '<br>' + esc(a.clinica) + '</p></div>' +
       '<button type="button" class="fechar" data-fechar="1" aria-label="Fechar">×</button></div>' +
       '<dl>' + Object.keys(a.dados).filter(function (k) { return a.dados[k]; }).map(function (k) { return '<dt>' + esc(k.trim()) + '</dt><dd>' + esc(a.dados[k]) + '</dd>'; }).join('') +
+      (!cancel ? '<dt>Presença</dt><dd>' + (a.presenca ? '<span class="estado ok">✓ ' + esc(a.presenca.replace(/^Confirmada /, 'Confirmada ')) + '</span>' : 'Ainda não confirmada') + '</dd>' +
+        '<dt>Lembrete</dt><dd>' + (a.lembrete ? esc(a.lembrete) : 'Não enviado') + '</dd>' : '') +
       '<dt>Código</dt><dd>' + esc(a.codigo) + '</dd><dt>Agendada em</dt><dd>' + esc((criado[0] || '').split('-').reverse().join('/') + ' ' + (criado[1] || '')) + '</dd></dl>' +
       '<div class="ficha-acts">' +
-      (tel && !cancel ? '<a class="btn zap" target="_blank" rel="noopener" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(msg) + '">Falar com o tutor no WhatsApp</a>' : '') +
+      (tel && !cancel && a.data >= dados.hoje ? '<a class="btn zap" target="_blank" rel="noopener" data-lembrar="' + esc(a.codigo) + '" href="' + esc(linkLembrete(a)) + '">Enviar lembrete pelo WhatsApp</a>' : '') +
+      (tel && !cancel ? '<a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(msg) + '">Conversar com o tutor</a>' : '') +
+      (!cancel && a.data >= dados.hoje ? '<button class="btn sec" type="button" data-presenca="' + esc(a.codigo) + '"' + (a.presenca ? ' data-desfazer="1">Desmarcar presença confirmada' : '>Marcar presença confirmada') + '</button>' : '') +
       (!cancel && a.data >= dados.hoje ? (confirmar
         ? '<div class="confirma">Cancelar esta consulta? O horário volta a ficar livre para agendamento.<div><button class="btn perigo mini" type="button" data-sim="' + esc(a.codigo) + '">Sim, cancelar</button><button class="txtbtn" type="button" data-nao="' + esc(a.codigo) + '">Voltar</button></div></div>'
-        : '<button class="btn perigo" type="button" data-cancelar="' + esc(a.codigo) + '">Cancelar consulta</button>') : '') +
+        : '<button class="txtbtn perigo" type="button" data-cancelar="' + esc(a.codigo) + '">Cancelar consulta</button>') : '') +
       '</div>';
     $('dlgCorpo').innerHTML = h;
     if (!$('dlg').open) $('dlg').showModal();
   }
   $('dlg').addEventListener('close', function () { fichaAberta = null; });
+  function reabrir(cod) { if (fichaAberta === 'lembretes') abrirLembretes(); else abrirFicha(cod); if (aba === 'agendamentos') desenhar(); }
   $('dlg').addEventListener('click', function (e) {
     if (e.target === $('dlg')) { $('dlg').close(); return; }
+    var lk = e.target.closest('[data-lembrar]');
+    if (lk) { var c1 = lk.getAttribute('data-lembrar'); marcar(c1, 'lembrete', true).then(function () { reabrir(c1); }).catch(function (er) { aviso(er.message, true); }); return; }
+    var pb = e.target.closest('[data-presenca]');
+    if (pb) {
+      var c2 = pb.getAttribute('data-presenca'); pb.disabled = true;
+      marcar(c2, 'presenca', !pb.hasAttribute('data-desfazer')).then(function () { reabrir(c2); aviso(pb.hasAttribute('data-desfazer') ? 'Confirmação removida.' : 'Presença marcada como confirmada.'); })
+        .catch(function (er) { pb.disabled = false; aviso(er.message, true); });
+      return;
+    }
     var t = e.target.closest('button'); if (!t) return;
     if (t.hasAttribute('data-fechar')) { $('dlg').close(); return; }
     if (t.hasAttribute('data-cancelar')) { abrirFicha(t.getAttribute('data-cancelar'), true); return; }
@@ -656,7 +771,11 @@
       '<label class="c">Antecedência mínima<span class="d">Horas antes da consulta</span><input type="number" min="0" max="168" data-k="agenda.antecedenciaMinHoras" data-num="1" value="' + a.antecedenciaMinHoras + '"></label>' +
       '<label class="c">Agenda aberta por<span class="d">Dias à frente</span><input type="number" min="1" max="180" data-k="agenda.diasAFrente" data-num="1" value="' + a.diasAFrente + '"></label></div>' +
       '<label class="c">Recado na confirmação<span class="d">O tutor lê isto logo depois de agendar</span><textarea data-k="agenda.mensagemConfirmacao">' + esc(a.mensagemConfirmacao) + '</textarea></label></section>' +
-      '<section class="bloco"><h3 style="margin-bottom:14px">Avisos</h3>' +
+      '<section class="bloco"><h3 style="margin-bottom:14px">Avisos ao tutor</h3>' +
+      chk('agenda.emailTutor', 'Enviar a confirmação por e-mail quando o tutor informar o e-mail') +
+      chk('agenda.lembreteVespera', 'Enviar lembrete por e-mail na véspera, por volta das 9h, com botão para confirmar presença') +
+      '<p style="margin:4px 0 0;color:var(--cinza-claro);font-size:13px">Para quem não informou e-mail, use o botão "Lembrar tutores" na aba Consultas: a mensagem do WhatsApp já vai pronta, com o link de confirmação.</p></section>' +
+      '<section class="bloco"><h3 style="margin-bottom:14px">Seus avisos</h3>' +
       chk('agenda.avisarPorEmail', 'Receber e-mail a cada nova consulta') +
       '<label class="c">E-mail para os avisos<span class="d">Use o e-mail que você mais olha. Vazio = o e-mail da conta da agenda.</span><input type="email" data-k="agenda.emailAviso" value="' + esc(a.emailAviso) + '"></label>' +
       '<label class="c">Mostrar as consultas no seu Google Agenda pessoal<span class="d">Opcional. Cada nova consulta chega como convite neste e-mail e aparece na sua agenda de sempre.</span><input type="email" data-k="agenda.convidarEmail" value="' + esc(a.convidarEmail) + '" placeholder="seuemail@gmail.com"></label>' +
@@ -685,6 +804,7 @@
     if (t.id === 'calProx') { ref = addDias(ref, 7); desenhar(); return; }
     if (t.id === 'calHoje') { ref = dados.hoje; desenhar(); return; }
     if (t.id === 'atualizar') { t.disabled = true; t.textContent = 'Atualizando…'; atualizarConsultas(false).catch(function (er) { aviso(er.message, true); }).then(function () { desenhar(); }); return; }
+    if (t.id === 'lembrarTodos') { abrirLembretes(); return; }
     if (t.id === 'fecharBanner') { pref('bannerInstalar', 'fechado'); desenhar(); return; }
     if (t.id === 'instalarApp' && promptInstalar) { promptInstalar.prompt(); promptInstalar.userChoice.then(function () { promptInstalar = null; desenhar(); }); return; }
 
